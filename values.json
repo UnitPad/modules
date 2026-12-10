@@ -737,25 +737,21 @@
           "value": "38.4 GB/s",
           "type": "DataRate"
         },
-        "throughput_dram_core": {
-          "value": "20 GB/s",
-          "type": "DataRate"
-        },
         "throughput_dram_socket": {
-          "value": "576 GB/s",
+          "value": "614.4 GB/s",
           "type": "DataRate"
         },
-        "throughput_l1": {
-          "value": "1 TB/s",
-          "type": "DataRate"
+        "throughput_l1_per_cycle": {
+          "value": "192 B",
+          "type": "DigitalInformation"
         },
-        "throughput_l2": {
-          "value": "300 GB/s",
-          "type": "DataRate"
+        "throughput_l2_per_cycle": {
+          "value": "64 B",
+          "type": "DigitalInformation"
         },
-        "throughput_l3": {
-          "value": "150 GB/s",
-          "type": "DataRate"
+        "throughput_l3_per_cycle": {
+          "value": "32 B",
+          "type": "DigitalInformation"
         },
         "throughput_lan_100gbe": {
           "value": "12.5 GB/s",
@@ -778,7 +774,7 @@
           "type": "DataRate"
         },
         "throughput_pcie3_x16": {
-          "value": "15.75 GB/s",
+          "value": "15.754 GB/s",
           "type": "DataRate"
         },
         "throughput_pcie4_x16": {
@@ -790,7 +786,19 @@
           "type": "DataRate"
         }
       },
-      "functions": {}
+      "functions": {
+        "throughput_dram_core": {
+          "signature": "fn throughput_dram_core(misses_in_flight: Scalar, latency: Time) -> DataRate",
+          "description": "DRAM bandwidth one core can pull, by Little's law: cache-line misses in flight x 64 B / memory latency. One core keeps far fewer misses in flight than a socket's channels can serve, so it gets a fraction of throughput_dram_socket",
+          "examples": [
+            {
+              "code": "throughput_dram_core(48, 100 ns) -> GB/s",
+              "value": "30.72 GB/s",
+              "type": "DataRate"
+            }
+          ]
+        }
+      }
     },
     "throughput::aws": {
       "values": {

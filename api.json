@@ -203,11 +203,10 @@
       "values": [
         "throughput_dram",
         "throughput_dram_channel",
-        "throughput_dram_core",
         "throughput_dram_socket",
-        "throughput_l1",
-        "throughput_l2",
-        "throughput_l3",
+        "throughput_l1_per_cycle",
+        "throughput_l2_per_cycle",
+        "throughput_l3_per_cycle",
         "throughput_lan_100gbe",
         "throughput_lan_10gbe",
         "throughput_lan_1gbe",
@@ -217,7 +216,7 @@
         "throughput_pcie4_x16",
         "throughput_pcie5_x16"
       ],
-      "functions": [],
+      "functions": ["throughput_dram_core"],
       "units": [],
       "dimensions": []
     },

@@ -1,43 +1,44 @@
 # Throughput numbers every programmer should know
 # Memory, interconnect and network bandwidth.
-# Import with:  use throughput    then use the throughput_* values
+# Import with:  use throughput    then use the throughput_* values and functions
 # title: Throughput
 # kind: spec
 # description: Cache, DRAM, PCIe and network bandwidth
 # source: https://en.wikipedia.org/wiki/List_of_interface_bit_rates
 
-# --- CPU caches (per core, measured; varies ~2x by microarchitecture) ---
-# checked: 2026-12-10 not stated
-@url("https://en.wikipedia.org/wiki/CPU_cache")
-@description("L1 cache bandwidth per core (~1 TB/s; estimate: 2 x 64 B loads/cycle at ~5 GHz is 640 GB/s, more with AVX-512)")
-let throughput_l1 = 1 TB/s
+# --- CPU caches: bytes per core clock cycle; multiply by the clock for bytes per second ---
+# checked: 2026-12-10 stated "Table 2-11. Cache Comparison Between Skylake Microarchitecture and Broadwell Microarchitecture … L1 Data Cache Unit (DCU) … Max bandwidth [bytes/cycles] … 192 … Sustained bandwidth [bytes/cycles] … 133"
+@url("https://cdrdv2-public.intel.com/930021/248966-051-optimization-reference-manual-vol1.pdf")
+@description("L1 data cache peak bandwidth per core per clock cycle on Intel Skylake server: 192 B (loads and stores; 133 B sustained). At 3 GHz: throughput_l1_per_cycle * 3 GHz = 576 GB/s")
+let throughput_l1_per_cycle = 192 B
 
-# checked: 2026-12-10 not stated
-@url("https://en.wikipedia.org/wiki/CPU_cache")
-@description("L2 cache bandwidth per core (~200-500 GB/s; estimate: 64 B/cycle at ~5 GHz)")
-let throughput_l2 = 300 GB/s
+# checked: 2026-12-10 stated "L2 Mid-level Cache (MLC) … Max bandwidth [bytes/cycles] … 64 … Sustained bandwidth [bytes/cycles] … 52"
+@url("https://cdrdv2-public.intel.com/930021/248966-051-optimization-reference-manual-vol1.pdf")
+@description("L2 cache peak bandwidth per core per clock cycle on Intel Skylake server: 64 B (52 B sustained). At 3 GHz: throughput_l2_per_cycle * 3 GHz = 192 GB/s")
+let throughput_l2_per_cycle = 64 B
 
-# checked: 2026-12-10 not stated
-@url("https://en.wikipedia.org/wiki/CPU_cache")
-@description("L3 cache bandwidth seen by one core (~100-200 GB/s; whole-chip aggregate is much higher)")
-let throughput_l3 = 150 GB/s
+# checked: 2026-12-10 stated "L3 Last-level Cache (LLC) … Max bandwidth [bytes/cycles] … 32 … Sustained bandwidth [bytes/cycles] … 15"
+@url("https://cdrdv2-public.intel.com/930021/248966-051-optimization-reference-manual-vol1.pdf")
+@description("L3 cache peak bandwidth seen by one core per clock cycle on Intel Skylake server: 32 B (15 B sustained). At 3 GHz: throughput_l3_per_cycle * 3 GHz = 96 GB/s")
+let throughput_l3_per_cycle = 32 B
 
 # --- DRAM: per channel, per core, per socket differ by ~10x ---
 # highlight: DRAM/socket
-# checked: 2026-12-10 not stated "All processors in the series have support for up to 12 DDR5-6400 memory channels"
+# checked: 2026-12-10 derived "All processors in the series have support for up to 12 DDR5-6400 memory channels"
 @url("https://www.amd.com/content/dam/amd/en/documents/epyc-business-docs/datasheets/amd-epyc-9005-series-processor-datasheet.pdf")
-@description("DRAM bandwidth per server socket, peak (12 x DDR5-6000 channels = 576 GB/s on AMD EPYC 9005)")
-let throughput_dram_socket = 576 GB/s
+@description("DRAM bandwidth per server socket, peak, on AMD EPYC 9005: 12 DDR5-6400 channels x 6.4 GT/s x 8 B = 614.4 GB/s")
+let throughput_dram_socket = 614.4 GB/s
 
 # checked: 2026-12-10 derived "DDR5-4800 (PC5-38400) … 64 GB/s assumes 8000 MT/s, each with 64 bits of bus width, then divided by 8 to convert from bits to bytes."
 @url("https://en.wikipedia.org/wiki/DDR5_SDRAM")
 @description("DRAM bandwidth per DDR5-4800 channel/DIMM (4.8 GT/s x 8 B = 38.4 GB/s; DDR5-6400 is 51.2 GB/s)")
 let throughput_dram_channel = 38.4 GB/s
 
-# checked: 2026-12-10 not stated
-@url("https://www.cs.virginia.edu/stream/")
-@description("DRAM bandwidth one core can pull (~10-30 GB/s; estimate, measure with STREAM)")
-let throughput_dram_core = 20 GB/s
+# checked: 2026-12-10 derived "the long-term average number of customers (L) in a stationary system … is equal to the long-term average effective arrival rate (λ) … multiplied by the average time that a customer spends in the system (W)"
+@url("https://en.wikipedia.org/wiki/Little%27s_law")
+@description("DRAM bandwidth one core can pull, by Little's law: cache-line misses in flight x 64 B / memory latency. One core keeps far fewer misses in flight than a socket's channels can serve, so it gets a fraction of throughput_dram_socket")
+@example("throughput_dram_core(48, 100 ns) -> GB/s", "48 misses in flight and 100 ns are an illustration. Use your core's miss buffers and measured latency")
+fn throughput_dram_core(misses_in_flight: Scalar, latency: Time) -> DataRate = misses_in_flight * 64 B / latency
 
 # checked: 2026-12-10 derived "DDR5-4800 (PC5-38400) … 64 GB/s assumes 8000 MT/s, each with 64 bits of bus width, then divided by 8 to convert from bits to bytes."
 @url("https://en.wikipedia.org/wiki/DDR5_SDRAM")
@@ -45,10 +46,10 @@ let throughput_dram_core = 20 GB/s
 let throughput_dram = throughput_dram_channel
 
 # --- PCIe (x16, per direction) ---
-# checked: 2026-12-10 not stated "3.0 | 2010 | 128b/130b | 8 GT/s | 0.985 | 1.969 | 3.938 | 7.877 | 15.754"
+# checked: 2026-12-10 stated "3.0 | 2010 | 128b/130b | 8 GT/s | 0.985 | 1.969 | 3.938 | 7.877 | 15.754"
 @url("https://en.wikipedia.org/wiki/PCI_Express")
-@description("PCIe 3.0 x16 interconnect (15.75 GB/s per direction)")
-let throughput_pcie3_x16 = 15.75 GB/s
+@description("PCIe 3.0 x16 interconnect (15.754 GB/s per direction)")
+let throughput_pcie3_x16 = 15.754 GB/s
 
 # checked: 2026-12-10 stated "doubles the bandwidth provided by PCI Express 3.0 to 31.5 GB/s in each direction for a 16-lane configuration"
 @url("https://en.wikipedia.org/wiki/PCI_Express")
