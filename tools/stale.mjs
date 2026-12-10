@@ -2,10 +2,11 @@
 /**
  * Which sourced values are due a check against their sources: those that say `# checked: unverified`, those whose source does not
  * state the figure, and those checked longer ago than the maximum age of their kind (`MAX_AGE_MONTHS` in `tools/lib/checked.mjs`).
- * Plain Node, no dependencies. The weekly maintenance workflow runs it with `--fail`, so a run with anything due fails and the
- * maintainer is told. It never runs on a pull request or in the UnitPad's build (a build must not depend on today's date).
+ * Plain Node, no dependencies. The weekly maintenance workflow writes its list to the summary of the run. It never fails: a value
+ * does not become wrong because the calendar moved, and a run that is red every week teaches its reader to ignore it. It never runs
+ * on a pull request or in the UnitPad's build (a build must not depend on today's date).
  *
- *   node tools/stale.mjs [--fail]
+ *   node tools/stale.mjs
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -41,4 +42,3 @@ else {
     'To clear one, compare the value with its source and set its `# checked:` line: docs/style.md, section "Checked dates".',
   );
 }
-process.exit(count > 0 && process.argv.includes('--fail') ? 1 : 0);

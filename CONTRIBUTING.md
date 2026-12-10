@@ -67,8 +67,8 @@ which takes about 20 seconds. The tests and the values check run in CI. Skip the
 ## Keeping numbers true
 
 Numbers go out of date. Each value with a source has a `# checked:` line: the date someone compared it with the source, or
-`unverified`. Its kind sets how old that date may get. A weekly schedule runs `node tools/stale.mjs --fail` and
-`tools/links.mjs`. Each run fails when a value is due or a source does not answer. Checking a value that is due, and replacing a dead
+`unverified`. Its kind sets how old that date may get. A weekly schedule runs `node tools/stale.mjs` and
+`tools/links.mjs`. The run lists the values that are due in its summary, and it fails when a source does not answer. Checking a value that is due, and replacing a dead
 source, are good first contributions.
 
 ## Version numbers

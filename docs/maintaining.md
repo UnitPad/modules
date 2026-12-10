@@ -41,7 +41,7 @@ edited by hand.
 |---|---|---|
 | `.github/workflows/check.yml` | Each push to `main`, and each pull request from a contributor | `pnpm install --frozen-lockfile`, installs `numbat`, then `pnpm run check` |
 | `.github/workflows/release.yml` | A tag `vX.Y.Z` | The same check, then the tag, `api.json` and `values.json` must match the version, then `npm publish` with provenance (npm, not pnpm: see below) |
-| `.github/workflows/maintenance.yml` | Each Monday | Fails when a sourced value is due a check (`tools/stale.mjs --fail`) or a source no longer answers (`tools/links.mjs`). Each failed job lists what is due in its log and in the summary of the run |
+| `.github/workflows/maintenance.yml` | Each Monday | Lists the sourced values that are due a check in the summary of the run (`tools/stale.mjs`), and fails when a source no longer answers (`tools/links.mjs`) |
 | `.github/dependabot.yml` | Each Monday | Opens pull requests for Actions updates only. The maintainer merges or closes each one |
 
 The release workflow holds no secret. The package's settings on npmjs.com name `UnitPad/modules` and `release.yml` as its trusted
@@ -84,4 +84,4 @@ The five packages are development tools, and nothing runs at runtime. Dependabot
 
 - A check of the functions. `values.json` holds the values (`let`) only. A function's signature and its `@example` results are not compared.
 - A check that the checksums in `numbat-version.json` match a second source. They come from the release on GitHub, when the version was chosen.
-- Issues opened from the lists of due values and dead sources. A failed run is the notice: GitHub emails it to the person who last changed the schedule in `maintenance.yml`.
+- Issues opened from the lists of due values and dead sources. The list of due values is only in the summary of each run. A dead source fails the run, and GitHub emails the failure to the person who last changed the schedule in `maintenance.yml`.

@@ -93,10 +93,11 @@ let throughput_db_redis_ops = 150_000 operation/s
   | `standard` | 120 | A standard, a law of queueing, a unit of time |
 
 - `tools/stale.mjs` lists a value as due when it is `unverified`, when it is `not stated`, or when its date is older than its kind allows.
-  It ends with the count and with how to clear an item. The weekly maintenance workflow runs it with `--fail` and writes the list to the summary of the run.
-  The run then fails, and the maintainer is told. A pull request never runs it.
+  It ends with the count and with how to clear an item. The weekly maintenance workflow writes the list to the summary of the run.
+  The list never fails the run. Why: a value does not become wrong because the calendar moved, and a run that is red each week
+  teaches the maintainer to ignore it. A pull request never runs it.
 - To clear an item, compare the value with its source. Then set the date and the status, or fix the value or its source.
-- `tools/links.mjs` lists the sources that no longer answer. The same workflow runs it.
+- `tools/links.mjs` lists the sources that no longer answer. The same workflow runs it, and a dead source fails the run.
 
 ### Functions
 
@@ -229,7 +230,7 @@ Rules for the shared units:
 | A file name is kebab-case. A module defines a value or a function | `tools/style.mjs` |
 | The header: the `# Import with:` line, `# title:`, `# description:`, and `# highlight:` above a value | `tools/style.mjs` |
 | A value with an `@url` has a valid `# checked:` line directly above its one `@url`, a real date not in the future, and a known kind | `tools/check-docs.mjs` |
-| A value that is `unverified`, `not stated` or older than its kind allows is listed, and the weekly run fails | `tools/stale.mjs --fail` |
+| A value that is `unverified`, `not stated` or older than its kind allows is listed in the summary of the weekly run | `tools/stale.mjs` |
 | A title and a description: no em dash, three dots, contraction or exclamation mark, no banned word, no `Numbat`, sentences of 20 words at most | `tools/style.mjs` |
 | Every value and function starts with the module path and has `@description` | `tools/style.mjs` |
 | A public function has an `@example` and a type on every parameter and on its result | `tools/style.mjs` |

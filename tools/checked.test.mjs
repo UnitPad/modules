@@ -91,11 +91,12 @@ test('lists as due a value never checked, one whose source does not state it, an
   assert.deepEqual(dueValues(module(sourced(old), 'spec'), today), []);
 });
 
-test('every module of this repository passes check-docs, and stale lists what is due without failing unless asked', () => {
+test('every module of this repository passes check-docs, and stale lists what is due, with the count and how to clear an item, and never fails', () => {
   execFileSync('node', [new URL('./check-docs.mjs', import.meta.url).pathname], { encoding: 'utf8' });
   const out = execFileSync('node', [new URL('./stale.mjs', import.meta.url).pathname], {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore'],
   });
-  assert.ok(out.length > 0);
+  assert.match(out, /^\d+ sourced values are due a check\.$/m);
+  assert.match(out, /To clear one.*Checked dates/);
 });
