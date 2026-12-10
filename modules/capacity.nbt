@@ -25,19 +25,19 @@ let capacity_seconds_per_day = 86_400 s
 @example("capacity_concurrency(200 request/s, 0.5 s)")
 fn capacity_concurrency<R: Dim>(rate: R / Time, w: Time) -> R = rate * w
 
-# checked: 2026-12-10 stated
+# checked: 2026-12-10 derived
 @url("https://en.wikipedia.org/wiki/M/M/1_queue")
 @description("M/M/1 mean queueing delay in units of service time, rho/(1-rho); requires 0 ≤ rho < 1. Values: 1.0 at 50%, 2.3 at 70%, 9.0 at 90%. A pool of many workers (M/M/c) queues far less at the same rho")
 @example("capacity_wait_multiplier(0.7)")
 fn capacity_wait_multiplier(rho: Scalar) -> Scalar = rho / (1 - rho)
 
-# checked: 2026-12-10 stated
+# checked: 2026-12-10 derived
 @url("https://en.wikipedia.org/wiki/M/M/1_queue")
 @description("M/M/1 mean response time in units of service time, 1/(1-rho); requires 0 ≤ rho < 1. Values: 2x at 50%, 3.3x at 70%, 10x at 90%")
 @example("capacity_response_multiplier(0.7)")
 fn capacity_response_multiplier(rho: Scalar) -> Scalar = 1 / (1 - rho)
 
-# checked: 2026-12-10 stated
+# checked: 2026-12-10 derived
 @url("https://en.wikipedia.org/wiki/M/M/c_queue")
 @description("Nodes so each runs at or below a given utilization (0 < utilization ≤ 1): ceil(load / (per_node * utilization))")
 @example("capacity_nodes_with_utilization(5000 request/s, 1000 request/s, 0.7)", "The utilization 0.7 is an illustration. Choose the headroom your latency target needs")

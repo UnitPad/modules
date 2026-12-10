@@ -35,7 +35,7 @@ it. The numbers are facts. The descriptions are your words, so paraphrase the so
    Not run yet. To have the shared units too, put `use units::systems` in your `init.nbt`.
 3. Open a pull request. The template asks for the source page of each value you add or change, and for the figure as that page gives
    it. A reviewer can then check it without searching. Paraphrase the description. Do not paste the vendor's text.
-4. For each value that you compared with its source, set its `# checked:` line to the date and to `stated` or `not stated`.
+4. For each value that you compared with its source, set its `# checked:` line to the date and to `stated`, `derived` or `not stated`.
    [`docs/style.md`](docs/style.md) gives the form.
 
 ## What you can run

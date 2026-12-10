@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 22
-      # The list goes to the summary of the run and to the log, and the job fails when anything is due.
+      # The list, its count and how to clear an item go to the summary of the run and to the log; the job fails when anything is due.
       - run: |
           set +e
           node tools/stale.mjs --fail > stale.txt
@@ -29,7 +29,7 @@ jobs:
           {
             echo '## Values due a check'
             echo
-            sed 's/^/- /' stale.txt
+            cat stale.txt
           } >> "$GITHUB_STEP_SUMMARY"
           exit "$status"
 

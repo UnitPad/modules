@@ -1,10 +1,11 @@
 /**
  * When each sourced value was last compared with its source, and how old that may get. A value (`let` or `fn`) with an `@url` carries
- * a `# checked:` line among its lines; its kind (`# kind:` on the value, or else in the module's header) sets its maximum age.
- * Plain Node, no dependencies: `tools/check-docs.mjs` refuses a sourced value without a valid line, and `tools/stale.mjs` lists the
- * values that are due.
+ * a `# checked:` line directly above its `@url`; its kind (a `# kind:` line directly above the `# checked:` line, or else the one in
+ * the module's header) sets its maximum age. Plain Node, no dependencies: `tools/check-docs.mjs` refuses a sourced value without a
+ * valid line and any other layout, and `tools/stale.mjs` lists the values that are due.
  *
  *   # checked: 2026-12-10 stated        the source states the figure
+ *   # checked: 2026-12-10 derived       the source states the relation that the value is worked out from
  *   # checked: 2026-12-10 not stated    the source was read and does not state the figure
  *   # checked: unverified               nobody has compared the value with its source
  */
@@ -19,52 +20,75 @@ export const MAX_AGE_MONTHS = {
   standard: 120, // a standard, a law of queueing, a unit of time: they do not change
 };
 
-const DATE = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/;
+/** The statuses after a date, and whether the source backs the value (a value it does not back is due at once). */
+const STATUSES = { stated: true, derived: true, 'not stated': false };
 
-/** `2026-12-10 stated` → `{ date, stated }`, `unverified` → `{ unverified: true }`, anything else → `{ error }`. */
+/** `2026-12-10 stated` → `{ date, status, backed }`, `unverified` → `{ unverified: true }`, anything else → `{ error }`. */
 export function parseChecked(value) {
   if (value === 'unverified') return { unverified: true };
-  const m = /^(\S+)\s+(stated|not stated)$/.exec(value);
+  const m = /^(\S+)\s+(stated|derived|not stated)$/.exec(value);
   if (!m)
     return {
-      error: `\`# checked: ${value}\` is not \`YYYY-MM-DD stated\`, \`YYYY-MM-DD not stated\` or \`unverified\``,
+      error: `\`# checked: ${value}\` is not \`YYYY-MM-DD\` and \`stated\`, \`derived\` or \`not stated\`, nor \`unverified\``,
     };
-  const d = DATE.exec(m[1]);
-  if (!d || Number(d[2]) < 1 || Number(d[2]) > 12 || (d[3] !== undefined && (Number(d[3]) < 1 || Number(d[3]) > 31)))
-    return { error: `\`# checked: ${value}\` does not start with a date (YYYY-MM-DD)` };
-  return { date: m[1], stated: m[2] === 'stated' };
+  const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(m[1]);
+  const real =
+    d && new Date(Date.UTC(Number(d[1]), Number(d[2]) - 1, Number(d[3]))).toISOString().slice(0, 10) === m[1];
+  if (!real) return { error: `\`# checked: ${value}\` does not start with a real date (YYYY-MM-DD)` };
+  return { date: m[1], status: m[2], backed: STATUSES[m[2]] };
 }
 
+const KIND = /^#\s*kind:\s*(.*?)\s*$/i;
+const CHECKED = /^#\s*checked:\s*(.*?)\s*$/i;
+const URL_LINE = /^@url\("([^"]+)"\)\s*$/;
+const DEF = /^(let|fn|unit|dimension)\s+([A-Za-z_]\w*)/;
+
 /**
- * The values of a module text with what stands above each: `{ name, line, url, checked, kind }`. `checked` and `kind` are the raw
- * text of the `# checked:` and `# kind:` lines between the previous definition and this one; `kind` falls back to the header's.
+ * The values of a module text with what stands above each, `{ name, line, url, checked, kind }`, and what breaks the layout,
+ * `issues` (`line N: …`). `kind` falls back to the header's.
  */
-export function valuesOf(text) {
-  const lines = text.split('\n');
+export function readValues(text) {
+  const lines = text.split('\n').map((l) => l.trim());
+  const issues = [];
   let header = true;
   let moduleKind;
   let pending = {};
-  const out = [];
-  lines.forEach((raw, i) => {
-    const line = raw.trim();
+  const values = [];
+  lines.forEach((line, i) => {
+    const at = `line ${i + 1}`;
     if (header) {
       if (line.startsWith('#')) {
-        const k = /^#\s*kind:\s*(.*?)\s*$/i.exec(line);
+        const k = KIND.exec(line);
+        if (k && moduleKind !== undefined) issues.push(`${at}: the header has a second \`# kind:\``);
         if (k) moduleKind = k[1];
         return;
       }
       header = false;
     }
-    const checked = /^#\s*checked:\s*(.*?)\s*$/i.exec(line);
-    if (checked) pending.checked = checked[1];
-    const kind = /^#\s*kind:\s*(.*?)\s*$/i.exec(line);
-    if (kind) pending.kind = kind[1];
-    const url = /^@url\("([^"]+)"\)/.exec(line);
-    if (url) pending.url = url[1];
-    const def = /^(let|fn|unit|dimension)\s+([A-Za-z_]\w*)/.exec(line);
+    const kind = KIND.exec(line);
+    if (kind) {
+      if (!CHECKED.test(lines[i + 1] ?? ''))
+        issues.push(`${at}: a value's \`# kind:\` stands directly above its \`# checked:\` line`);
+      pending.kind = kind[1];
+    }
+    const checked = CHECKED.exec(line);
+    if (checked) {
+      if (!URL_LINE.test(lines[i + 1] ?? ''))
+        issues.push(`${at}: \`# checked:\` stands directly above an \`@url("…")\` line`);
+      pending.checked = checked[1];
+    }
+    if (line.startsWith('@url')) {
+      const url = URL_LINE.exec(line);
+      if (!url) issues.push(`${at}: write \`@url("…")\` whole on its own line`);
+      else if (pending.url !== undefined) issues.push(`${at}: a value has one \`@url\``);
+      else pending.url = url[1];
+    }
+    if (line.startsWith('@') && /\)\s*(let|fn|unit|dimension)\s/.test(line.replace(/"(?:[^"\\]|\\.)*"/g, '""')))
+      issues.push(`${at}: a decorator stands on its own line, above the definition`);
+    const def = DEF.exec(line);
     if (def) {
       if (def[1] === 'let' || def[1] === 'fn')
-        out.push({
+        values.push({
           name: def[2],
           line: i + 1,
           url: pending.url,
@@ -74,23 +98,24 @@ export function valuesOf(text) {
       pending = {};
     }
   });
-  return out;
+  return { values, issues };
 }
+
+/** The values of a module text with what stands above each (`readValues` without the layout issues). */
+export const valuesOf = (text) => readValues(text).values;
 
 /** What is wrong with the `# checked:` and `# kind:` lines of a module text: one message for each problem. */
 export function checkedIssues(text, today = new Date()) {
-  const issues = [];
+  const { values, issues } = readValues(text);
   const now = today.toISOString().slice(0, 10);
-  for (const v of valuesOf(text)) {
+  for (const v of values) {
     const at = `line ${v.line}: ${v.name}`;
     if (v.url === undefined) {
       if (v.checked !== undefined) issues.push(`${at} has \`# checked:\` but no \`@url\``);
       continue;
     }
     if (v.checked === undefined) {
-      issues.push(
-        `${at} has an \`@url\` and no \`# checked:\` line (a date and \`stated\` or \`not stated\`, or \`unverified\`)`,
-      );
+      issues.push(`${at} has an \`@url\` and no \`# checked:\` line (a date and a status, or \`unverified\`)`);
       continue;
     }
     const c = parseChecked(v.checked);
@@ -103,9 +128,9 @@ export function checkedIssues(text, today = new Date()) {
   return issues;
 }
 
-/** Whole months from a date (`YYYY-MM` or `YYYY-MM-DD`) to today. */
+/** Whole months from a date (`YYYY-MM-DD`) to today. */
 export function monthsSince(date, today = new Date()) {
-  const [y, m, d = 1] = date.split('-').map(Number);
+  const [y, m, d] = date.split('-').map(Number);
   let months = (today.getUTCFullYear() - y) * 12 + (today.getUTCMonth() + 1 - m);
   if (today.getUTCDate() < d) months--;
   return months;
@@ -119,7 +144,7 @@ export function dueValues(text, today = new Date()) {
     const c = v.checked === undefined ? { error: 'no `# checked:` line' } : parseChecked(v.checked);
     if (c.error) due.push({ name: v.name, why: c.error });
     else if (c.unverified) due.push({ name: v.name, why: 'never checked' });
-    else if (!c.stated) due.push({ name: v.name, why: `checked ${c.date}: the source does not state the figure` });
+    else if (!c.backed) due.push({ name: v.name, why: `checked ${c.date}: the source does not state the figure` });
     else {
       const max = MAX_AGE_MONTHS[v.kind];
       const age = monthsSince(c.date, today);

@@ -29,11 +29,16 @@ for (const file of files.sort()) {
     .replace(/\.nbt$/, '')
     .replaceAll('/', '::');
   for (const d of dueValues(readFileSync(file, 'utf8'))) {
-    console.log(`${id}: ${d.name}: ${d.why}`);
+    console.log(`- ${id}: ${d.name}: ${d.why}`);
     count++;
   }
 }
 
 if (count === 0) console.log('No sourced value is due a check.');
-else console.error(`${count} sourced values are due a check.`);
+else {
+  console.log(`\n${count} sourced values are due a check.`);
+  console.log(
+    'To clear one, compare the value with its source and set its `# checked:` line: docs/style.md, section "Checked dates".',
+  );
+}
 process.exit(count > 0 && process.argv.includes('--fail') ? 1 : 0);

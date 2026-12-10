@@ -57,11 +57,12 @@ A module does not declare whether it depends on the clock. UnitPad finds the lin
 
 ### Checked dates
 
-A value with an `@url` has a `# checked:` line among its lines, above the `@url`. The line takes one of three forms:
+A value with an `@url` has a `# checked:` line directly above the `@url`. The line takes one of four forms:
 
 | Line | Means |
 |---|---|
 | `# checked: 2026-12-10 stated` | On that date, someone read the source, and it states the figure |
+| `# checked: 2026-12-10 derived` | On that date, someone read the source. It states the relation that the value is worked out from, such as `ρ = λ/(cμ)` for `capacity_nodes_with_utilization` |
 | `# checked: 2026-12-10 not stated` | On that date, someone read the source, and it does not state the figure |
 | `# checked: unverified` | Nobody has compared the value with its source |
 
@@ -74,8 +75,12 @@ let throughput_db_redis_ops = 150_000 operation/s
 ```
 
 - Set the date only for a value that you compared with its source. Never copy a date to a value that you did not read.
-- The kind of a value sets the most months that its check may age. The kind is the module's `# kind:`. A `# kind:` line above one
-  value sets that value's kind. `throughput::db` marks its DynamoDB quotas this way.
+- The date is a real day, `YYYY-MM-DD`, not in the future.
+- The kind of a value sets the most months that its check may age. The kind is the module's `# kind:`, once in the header. A
+  `# kind:` line directly above the `# checked:` line of one value sets that value's kind. `throughput::db` marks its DynamoDB
+  quotas this way.
+- A value has one `@url`, written whole on its own line as `@url("…")`. Each decorator stands on its own line, above the `let` or `fn`.
+- `tools/check-docs.mjs` refuses any other layout, so that no value slips past the check.
 - `MAX_AGE_MONTHS` in `tools/lib/checked.mjs` is the one place that sets the age of each kind:
 
   | Kind | Months | For |
@@ -88,7 +93,9 @@ let throughput_db_redis_ops = 150_000 operation/s
   | `standard` | 120 | A standard, a law of queueing, a unit of time |
 
 - `tools/stale.mjs` lists a value as due when it is `unverified`, when it is `not stated`, or when its date is older than its kind allows.
-  The weekly maintenance workflow runs it with `--fail`, so the run fails and the maintainer is told. A pull request never runs it.
+  It ends with the count and with how to clear an item. The weekly maintenance workflow runs it with `--fail` and writes the list to the summary of the run.
+  The run then fails, and the maintainer is told. A pull request never runs it.
+- To clear an item, compare the value with its source. Then set the date and the status, or fix the value or its source.
 - `tools/links.mjs` lists the sources that no longer answer. The same workflow runs it.
 
 ### Functions
@@ -221,7 +228,7 @@ Rules for the shared units:
 |---|---|
 | A file name is kebab-case. A module defines a value or a function | `tools/style.mjs` |
 | The header: the `# Import with:` line, `# title:`, `# description:`, and `# highlight:` above a value | `tools/style.mjs` |
-| A value with an `@url` has a valid `# checked:` line, not in the future, and a known kind | `tools/check-docs.mjs` |
+| A value with an `@url` has a valid `# checked:` line directly above its one `@url`, a real date not in the future, and a known kind | `tools/check-docs.mjs` |
 | A value that is `unverified`, `not stated` or older than its kind allows is listed, and the weekly run fails | `tools/stale.mjs --fail` |
 | A title and a description: no em dash, three dots, contraction or exclamation mark, no banned word, no `Numbat`, sentences of 20 words at most | `tools/style.mjs` |
 | Every value and function starts with the module path and has `@description` | `tools/style.mjs` |

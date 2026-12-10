@@ -68,7 +68,7 @@ let throughput_db_sql_read_ops_high = 500_000 operation/s
 @description("PostgreSQL write transactions on NVMe, tuned (pgbench TPC-B-like: ~45k TPS on a 6-core workstation)")
 let throughput_db_sql_write_ops_high = 45_000 operation/s
 
-# checked: 2026-12-10 stated
+# checked: 2026-12-10 not stated
 @url("https://www.scylladb.com/2023/10/24/sql-vs-nosql-at-scale-lee-atchinson-dor-laors-take")
 @description("Rule of thumb: mixed read/write load a relational primary handles before you reach for replicas or sharding (~10k-50k ops/s)")
 let throughput_db_sql_node_ceiling_ops = 50_000 operation/s
