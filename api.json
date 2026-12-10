@@ -1,5 +1,5 @@
 {
-  "version": "0.1.4",
+  "version": "0.2.0",
   "modules": {
     "availability": {
       "prelude": false,
@@ -34,6 +34,8 @@
         "capacity_fanout_slow",
         "capacity_nodes",
         "capacity_nodes_with_utilization",
+        "capacity_peak_factor_from_share",
+        "capacity_peak_rate",
         "capacity_response_multiplier",
         "capacity_retry_amplification",
         "capacity_usl",

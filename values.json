@@ -1,5 +1,5 @@
 {
-  "version": "0.1.4",
+  "version": "0.2.0",
   "numbat": "1.24.0",
   "modules": {
     "availability": {
@@ -175,7 +175,7 @@
         },
         "capacity_nodes": {
           "signature": "fn capacity_nodes<D: Dim>(load: D, per_node: D) -> Scalar",
-          "description": "Nodes so each runs at or below capacity_target_utilization (the module default). Pass your own utilization with capacity_nodes_with_utilization",
+          "description": "Deprecated: use capacity_nodes_with_utilization with your own utilization. Nodes so each runs at or below capacity_target_utilization (the module default)",
           "examples": [
             {
               "code": "capacity_nodes(5000 request/s, 1000 request/s)",
@@ -192,6 +192,28 @@
               "code": "capacity_nodes_with_utilization(5000 request/s, 1000 request/s, 0.7)",
               "value": "8",
               "type": "Scalar"
+            }
+          ]
+        },
+        "capacity_peak_factor_from_share": {
+          "signature": "fn capacity_peak_factor_from_share(share: Scalar, window: Time) -> Scalar",
+          "description": "Peak-to-average factor from the share of one day's traffic that the busiest window carries: share * 1 day / window (0 < share ≤ 1)",
+          "examples": [
+            {
+              "code": "capacity_peak_factor_from_share(10 %, 1 hour)",
+              "value": "2.4",
+              "type": "Scalar"
+            }
+          ]
+        },
+        "capacity_peak_rate": {
+          "signature": "fn capacity_peak_rate<R: Dim>(avg: R / Time, factor: Scalar) -> R / Time",
+          "description": "Peak rate from an average rate and a peak-to-average factor: avg * factor. Use the factor you measured, or capacity_peak_factor_from_share",
+          "examples": [
+            {
+              "code": "capacity_peak_rate(1_000 request/s, 3)",
+              "value": "3000 request/s",
+              "type": "Request / Time"
             }
           ]
         },
