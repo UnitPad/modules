@@ -886,18 +886,6 @@
         "throughput_db_elasticsearch_index_records": {
           "value": "22000 record/s",
           "type": "Record / Time"
-        },
-        "throughput_db_mongodb_ops": {
-          "value": "76113 operation/s",
-          "type": "Operation / Time"
-        },
-        "throughput_db_redis_ops": {
-          "value": "180_180 operation/s",
-          "type": "Operation / Time"
-        },
-        "throughput_db_redis_pipelined_ops": {
-          "value": "1_536_098 operation/s",
-          "type": "Operation / Time"
         }
       },
       "functions": {

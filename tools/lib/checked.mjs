@@ -38,9 +38,11 @@ export function parseChecked(value) {
     return {
       error: `\`# checked: ${value}\` is not \`YYYY-MM-DD\` and \`stated\`, \`derived\` or \`not stated\`, nor \`unverified\``,
     };
-  const q = m[3] === undefined ? undefined : /^"([^"]+)"$/.exec(m[3]);
+  const q = m[3] === undefined ? undefined : /^"([^"]*\S[^"]*)"$/.exec(m[3]);
   if (m[3] !== undefined && !q)
-    return { error: `\`# checked: ${value}\`: the quote after the status is one "…" with no double quote inside` };
+    return {
+      error: `\`# checked: ${value}\`: the quote after the status is one "…" with words in it; write a double quote of the source as “ or ”`,
+    };
   const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(m[1]);
   const real =
     d && new Date(Date.UTC(Number(d[1]), Number(d[2]) - 1, Number(d[3]))).toISOString().slice(0, 10) === m[1];

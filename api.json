@@ -253,10 +253,7 @@
         "throughput_db_dynamodb_table_rcu",
         "throughput_db_dynamodb_table_wcu",
         "throughput_db_dynamodb_wcu",
-        "throughput_db_elasticsearch_index_records",
-        "throughput_db_mongodb_ops",
-        "throughput_db_redis_ops",
-        "throughput_db_redis_pipelined_ops"
+        "throughput_db_elasticsearch_index_records"
       ],
       "functions": ["throughput_db_cassandra_client_write_ops"],
       "units": [],

@@ -70,6 +70,7 @@ A value with an `@url` has a `# checked:` line directly above the `@url`. The li
 
 A dated line may end with a quote: the words of the source, in straight double quotes. A reader can then judge the status again
 without opening the page. Write the words as the page gives them. Join two parts of the page with `…`, and write a formula on one line.
+Write a straight double quote of the source as a typographic one (`“` or `”`), because a straight one ends the quote.
 The quote is optional. Give one for each value that you mark `stated` or `derived`.
 
 ```numbat
@@ -151,7 +152,7 @@ A card shows the description next to the definition, so the two must agree.
   `count_lambda_concurrency = 1_000 request`. A count nothing else measures (connections, partitions, parts) stays a plain
   number. So does a true ratio (an SLA, a compression ratio).
 - Name a count rate by what it counts, then add a qualifier: `_requests`, `_ops`, `_msgs`, `_records`, `_rows`, `_iops`, `_wcu`,
-  `_rcu`. Examples: `throughput_s3_get_requests_per_prefix`, `throughput_db_redis_pipelined_ops`. Never use `_qps`, `_rps` or
+  `_rcu`. Examples: `throughput_s3_get_requests_per_prefix`, `throughput_db_clickhouse_insert_requests`. Never use `_qps`, `_rps` or
   `_tps`. They do not say what is counted.
 - Price per request, operation or capacity unit with that unit in the denominator, so that a typed count times the price gives money.
   Give billable quantities that do not mix their own units. DynamoDB read and write request units are one example.

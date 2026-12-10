@@ -1,40 +1,32 @@
-# Per-database throughput: published benchmark results and DynamoDB caps
-# Each rate is one result that its source states, under the conditions its
-# description names. Rates swing by ~10x with hardware, payload, durability
-# (fsync) and cache hit rate, so measure your own before you size on them.
-# Some are in documents per second (Elasticsearch), not operations; DynamoDB
-# values are per-partition and per-table caps.
+# Per-database throughput: DynamoDB caps, a sizing benchmark and insert guidance
+# Each value is a figure that its source states, under the conditions its
+# description names. Engine rates swing by ~10x with hardware, payload,
+# durability (fsync) and cache hit rate, so measure your own before you size on
+# them. DynamoDB values are per-partition and per-table caps.
+#
+# Single benchmark runs, for illustration only (not capacities, so not values):
+# - Redis: "SET: 180180.17 requests per second" from `redis-benchmark -t set,lpush
+#   -n 100000 -q`, a usage example of the -t flag with the tool's defaults
+#   (50 clients, 3-byte values); no hardware or version given.
+#   https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/benchmarks/
+# - Redis, pipelined: "SET: 1536098.25 requests per second" from
+#   `redis-benchmark -n 1000000 -t set,get -P 16 -q`, one run on an 11-inch MacBook Air (same page).
+# - MongoDB: "strong scenario 1 performance of 76,113 requests per second", YCSB
+#   uniform read-only, 16 threads, 2 million records in cache, MongoDB 3.4.10 on
+#   AWS c5; the page says its numbers "do not map to production performance".
+#   https://www.mongodb.com/company/blog/through-the-looking-glass-analyzing-the-interplay-between-memory-disk-and-read-performance
 # Byte caps and counts live in `size` and `count`.
 # Import with:  use throughput::db    then use the throughput_db_* values and functions
 # title: Throughput (DB)
 # kind: benchmark
-# description: Published per-engine benchmark rates and DynamoDB caps: Redis, Cassandra, MongoDB, DynamoDB, Elasticsearch, ClickHouse
-# vendor: aws, redis, cassandra, mongodb, elasticsearch, clickhouse
-
-# --- Redis (in-memory; command execution is single-threaded) ---
-# highlight: Redis
-# checked: 2026-12-10 stated "SET: 180180.17 requests per second, p50=0.143 msec"
-@url("https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/benchmarks/")
-@description("Redis SET on one instance, no pipelining: the example run of redis-benchmark -t set,lpush -n 100000 -q on Redis's benchmark page (50 clients, 3-byte values; the page does not name the hardware)")
-let throughput_db_redis_ops = 180_180 operation/s
-
-# checked: 2026-12-10 stated "SET: 1536098.25 requests per second, p50=0.479 msec"
-@url("https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/benchmarks/")
-@description("Redis SET with a pipeline of 16 commands: the example run of redis-benchmark -n 1000000 -t set,get -P 16 -q on an 11-inch MacBook Air, on Redis's benchmark page")
-let throughput_db_redis_pipelined_ops = 1_536_098 operation/s
+# description: DynamoDB caps, Cassandra replication math, an Elasticsearch sizing benchmark and the ClickHouse insert rate
+# vendor: aws, cassandra, elasticsearch, clickhouse
 
 # --- Cassandra (wide-column, LSM) ---
 @description("Cassandra client-visible writes per node: replica writes per node / replication_factor, since each client write lands on replication_factor replicas")
 @example("throughput_db_cassandra_client_write_ops(50_000 operation/s, 3)", "50,000 replica writes/s per node is an illustration. Use the rate you measured on your nodes")
 fn throughput_db_cassandra_client_write_ops<D: Dim>(replica_writes: D, replication_factor: Scalar) -> D =
   replica_writes / replication_factor
-
-# --- MongoDB (document) ---
-# highlight: MongoDB
-# checked: 2026-12-10 stated "Here we see strong scenario 1 performance of 76,113 requests per second."
-@url("https://www.mongodb.com/company/blog/through-the-looking-glass-analyzing-the-interplay-between-memory-disk-and-read-performance")
-@description("MongoDB reads on one node with the data in cache: YCSB uniform read-only, 16 threads, 2 million records (92% of the cache), MongoDB 3.4.10 on AWS c5 with an io1 volume of 5,000 IOPS")
-let throughput_db_mongodb_ops = 76_113 operation/s
 
 # --- DynamoDB (managed; caps, per partition and per table) ---
 # highlight: DynamoDB
@@ -51,13 +43,13 @@ let throughput_db_dynamodb_wcu = 1_000 dynamodb_wru/s
 let throughput_db_dynamodb_rcu = 3_000 dynamodb_rru/s
 
 # kind: quota
-# checked: 2026-12-10 stated "Per table | 40,000 read request units and 40,000 write request units | 40,000 read capacity units and 40,000 write capacity units"
+# checked: 2026-12-10 stated "Per table … 40,000 read request units and 40,000 write request units … 40,000 read capacity units and 40,000 write capacity units"
 @url("https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/ServiceQuotas.html")
 @description("DynamoDB default per-table write throughput: 40,000 WCU/s (on-demand and provisioned; adjustable)")
 let throughput_db_dynamodb_table_wcu = 40_000 dynamodb_wru/s
 
 # kind: quota
-# checked: 2026-12-10 stated "Per table | 40,000 read request units and 40,000 write request units | 40,000 read capacity units and 40,000 write capacity units"
+# checked: 2026-12-10 stated "Per table … 40,000 read request units and 40,000 write request units … 40,000 read capacity units and 40,000 write capacity units"
 @url("https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/ServiceQuotas.html")
 @description("DynamoDB default per-table read throughput: 40,000 RCU/s (on-demand and provisioned; adjustable)")
 let throughput_db_dynamodb_table_rcu = 40_000 dynamodb_rru/s

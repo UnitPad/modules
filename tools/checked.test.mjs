@@ -34,6 +34,8 @@ test('reads a quote of the source after the status, and refuses one that is not 
   assert.equal(parseChecked('2026-12-10 not stated "Expected: 20,000-100,000 ops/sec per node"').backed, false);
   assert.match(parseChecked('2026-12-10 stated SET: 180180').error, /quote/);
   assert.match(parseChecked('2026-12-10 stated ""').error, /quote/);
+  assert.match(parseChecked('2026-12-10 stated " "').error, /quote/);
+  assert.equal(parseChecked('2026-12-10 stated "an 11” MacBook Air"').quote, 'an 11” MacBook Air');
   assert.match(parseChecked('2026-12-10 stated "a "b" c"').error, /quote/);
   assert.match(parseChecked('unverified "words"').error, /no quote/);
   assert.deepEqual(checkedIssues(module(sourced('2026-12-10 derived "ρ = λ/(c μ)"')), today), []);
@@ -111,6 +113,7 @@ test('every module of this repository passes check-docs, and stale lists what is
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore'],
   });
-  assert.match(out, /^\d+ sourced values are due a check\.$/m);
-  assert.match(out, /To clear one.*Checked dates/);
+  const due = /^(\d+) sourced values? (?:is|are) due a check\.$/m.exec(out);
+  if (due) assert.match(out, /To clear one.*Checked dates/);
+  else assert.match(out, /^No sourced value is due a check\.$/m);
 });

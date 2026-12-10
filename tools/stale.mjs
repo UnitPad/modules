@@ -37,7 +37,7 @@ for (const file of files.sort()) {
 
 if (count === 0) console.log('No sourced value is due a check.');
 else {
-  console.log(`\n${count} sourced values are due a check.`);
+  console.log(`\n${count} sourced ${count === 1 ? 'value is' : 'values are'} due a check.`);
   console.log(
     'To clear one, compare the value with its source and set its `# checked:` line: docs/style.md, section "Checked dates".',
   );
