@@ -34,9 +34,9 @@ let size_tcp_ip_header = 40 B
 @description("1080p video bitrate (8 Mbps upload recommendation; delivered streams are often 3-6 Mbps)")
 let size_video_1080p = 8 Mbit/s
 
-# checked: 2026-12-10 not stated "Recommended video bitrates for SDR uploads … 2160p (4K) 35–45 Mbps"
+# checked: 2026-12-10 in range "Recommended video bitrates for SDR uploads … 2160p (4K) 35–45 Mbps"
 @url("https://support.google.com/youtube/answer/1722171")
-@description("4K (2160p) video bitrate (35-45 Mbps upload recommendation)")
+@description("4K (2160p) video bitrate, estimate: 40 Mbps, inside YouTube's 35-45 Mbps SDR upload recommendation at 24-30 fps")
 let size_video_4k = 40 Mbit/s
 
 # --- Compression (Silesia corpus, single core) ---
