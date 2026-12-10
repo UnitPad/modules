@@ -437,33 +437,9 @@
     },
     "latency::llm": {
       "values": {
-        "latency_llm_fast_first_token": {
-          "value": "250 ms",
-          "type": "Time"
-        },
         "latency_llm_flop_h100": {
           "value": "989 TFLOP/s",
           "type": "FloatingPointOperation / Time"
-        },
-        "latency_llm_frontier_first_token": {
-          "value": "1 s",
-          "type": "Time"
-        },
-        "latency_llm_frontier_prefill": {
-          "value": "10 s",
-          "type": "Time"
-        },
-        "latency_llm_frontier_reasoning": {
-          "value": "30 s",
-          "type": "Time"
-        },
-        "latency_llm_frontier_response": {
-          "value": "3 s",
-          "type": "Time"
-        },
-        "latency_llm_frontier_token": {
-          "value": "20 ms",
-          "type": "Time"
         },
         "latency_llm_hbm_b200": {
           "value": "8 TB/s",
@@ -476,18 +452,6 @@
         "latency_llm_hbm_h200": {
           "value": "4.8 TB/s",
           "type": "DataRate"
-        },
-        "latency_llm_local_cpu_token": {
-          "value": "100 ms",
-          "type": "Time"
-        },
-        "latency_llm_local_first_token": {
-          "value": "75 ms",
-          "type": "Time"
-        },
-        "latency_llm_local_token": {
-          "value": "15 ms",
-          "type": "Time"
         },
         "latency_llm_tokens_per_word": {
           "value": "1.33",
@@ -535,6 +499,22 @@
             {
               "code": "latency_llm_prefill(70e9, 10_000, latency_llm_flop_h100, 0.5)",
               "value": "2.83114 s",
+              "type": "Time"
+            }
+          ]
+        },
+        "latency_llm_response": {
+          "signature": "fn latency_llm_response(first_token: Time, tokens: Scalar, tokens_per_second: Frequency) -> Time",
+          "description": "Response time from time to first token, output token count and output speed: first_token + tokens / tokens_per_second. Take both inputs from your own measurement or from Artificial Analysis for the model",
+          "examples": [
+            {
+              "code": "latency_llm_response(1 s, 100, 50 / s)",
+              "value": "3 s",
+              "type": "Time"
+            },
+            {
+              "code": "latency_llm_response(75 ms, 500, 100 / s)",
+              "value": "5075 ms",
               "type": "Time"
             }
           ]

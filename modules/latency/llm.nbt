@@ -1,55 +1,20 @@
-# LLM latency numbers (2026)
-# Hosted-model speeds move every few months: re-check per model on Artificial
-# Analysis, which measures output tokens/s and time to first token per API.
-# Decode is memory-bandwidth bound, so latency_llm_decode_token gives a floor
-# from first principles.
+# LLM latency math
+# Hosted-model speeds move every few months, so this module ships no speed: a sheet
+# passes its own time to first token and output tokens/s to latency_llm_response.
+# Artificial Analysis measures both per model and provider. Decode is
+# memory-bandwidth bound, so latency_llm_decode_token gives a floor from first principles.
 # Import with:  use latency::llm    then use the latency_llm_* values and functions
 # title: Latency (LLM)
 # checked: unverified
-# description: Token generation and first-token latencies, GPU memory bandwidth and compute, and decode/prefill/KV-cache math (2026)
+# description: Response time from first-token time and token rate, GPU memory bandwidth and compute, and decode/prefill/KV-cache math
 # vendor: nvidia
 # source: https://artificialanalysis.ai/
 
-# --- Measured magnitudes (order of magnitude; varies ~3x by model and provider) ---
-# highlight: token
-@url("https://artificialanalysis.ai/")
-@description("Generate one token on a small local model on a GPU (~50-150 tokens/s)")
-let latency_llm_local_token = 15 ms
-
-@url("https://artificialanalysis.ai/")
-@description("Generate one token on a hosted frontier model (~30-150 tokens/s)")
-let latency_llm_frontier_token = 20 ms
-
-@url("https://artificialanalysis.ai/")
-@description("Time to first token, small local model, short prompt")
-let latency_llm_local_first_token = 75 ms
-
-@url("https://artificialanalysis.ai/")
-@description("Generate one token on a small local model (CPU only, ~10 tokens/s)")
-let latency_llm_local_cpu_token = 100 ms
-
-@url("https://artificialanalysis.ai/")
-@description("Time to first token on specialized inference hardware")
-let latency_llm_fast_first_token = 250 ms
-
-# highlight: first token
-@url("https://artificialanalysis.ai/")
-@description("Time to first token, frontier model, short prompt, no cache (~0.5-2 s)")
-let latency_llm_frontier_first_token = 1 s
-
-# highlight: reply
-@url("https://artificialanalysis.ai/")
-@description("Short response (~100 output tokens): first token + 100 x token time")
-let latency_llm_frontier_response = 3 s
-
-@url("https://artificialanalysis.ai/")
-@description("Long context prefill (~100K input tokens, no cache; prefill runs ~5k-20k tokens/s)")
-let latency_llm_frontier_prefill = 10 s
-
-# highlight: reasoning
-@url("https://artificialanalysis.ai/")
-@description("Reasoning response (single call with thinking; 5 s to minutes)")
-let latency_llm_frontier_reasoning = 30 s
+# --- Response time (measure the two inputs per model and provider; they move every few months) ---
+@description("Response time from time to first token, output token count and output speed: first_token + tokens / tokens_per_second. Take both inputs from your own measurement or from Artificial Analysis for the model")
+@example("latency_llm_response(1 s, 100, 50 / s)", "1 s to the first token and 50 tokens/s are an illustration. Use the figures measured for your model and provider")
+@example("latency_llm_response(75 ms, 500, 100 / s)", "A local model on a GPU, as an illustration. Use your own measured figures")
+fn latency_llm_response(first_token: Time, tokens: Scalar, tokens_per_second: Frequency) -> Time = first_token + tokens / tokens_per_second
 
 # --- Tokens ---
 @url("https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them")

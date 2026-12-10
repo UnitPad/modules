@@ -116,26 +116,18 @@
     "latency::llm": {
       "prelude": false,
       "values": [
-        "latency_llm_fast_first_token",
         "latency_llm_flop_h100",
-        "latency_llm_frontier_first_token",
-        "latency_llm_frontier_prefill",
-        "latency_llm_frontier_reasoning",
-        "latency_llm_frontier_response",
-        "latency_llm_frontier_token",
         "latency_llm_hbm_b200",
         "latency_llm_hbm_h100",
         "latency_llm_hbm_h200",
-        "latency_llm_local_cpu_token",
-        "latency_llm_local_first_token",
-        "latency_llm_local_token",
         "latency_llm_tokens_per_word"
       ],
       "functions": [
         "latency_llm_decode_token",
         "latency_llm_forward_flop",
         "latency_llm_kv_bytes_per_token",
-        "latency_llm_prefill"
+        "latency_llm_prefill",
+        "latency_llm_response"
       ],
       "units": [],
       "dimensions": []
