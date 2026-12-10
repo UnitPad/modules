@@ -135,18 +135,13 @@
     "latency::network": {
       "prelude": false,
       "values": [
-        "latency_network_antipodal_rtt",
         "latency_network_clock_uncertainty_ptp",
         "latency_network_clock_uncertainty_truetime",
         "latency_network_cross_az_rtt",
         "latency_network_fiber_speed",
         "latency_network_mobile_rtt",
-        "latency_network_same_az_rtt",
         "latency_network_tcp_handshake_rtts",
-        "latency_network_tls13_handshake_rtts",
-        "latency_network_transatlantic_rtt",
-        "latency_network_transpacific_rtt",
-        "latency_network_us_coast_rtt"
+        "latency_network_tls13_handshake_rtts"
       ],
       "functions": ["latency_network_fiber_rtt", "latency_network_new_connection"],
       "units": [],

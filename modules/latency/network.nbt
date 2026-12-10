@@ -3,60 +3,38 @@
 # Import with:  use latency::network    then use the latency_network_* values and functions
 # title: Latency (network)
 # kind: benchmark
-# description: Fiber speed, same-AZ / cross-AZ / cross-region RTTs, handshakes and clock uncertainty
+# description: Fiber speed and round trips by distance, cross-AZ and mobile RTTs, handshakes and clock uncertainty
 # vendor: aws
-# source: https://etcd.io/docs/v3.5/op-guide/performance/
+# source: https://en.wikipedia.org/wiki/Optical_fiber
 
 # --- Physics ---
-# checked: 2026-12-10 not stated "a core of doped silica with an index around 1.4475 … a simple rule of thumb is that a signal using optical fiber for communication will travel at around 200,000 kilometers per second."
+# highlight: fiber speed
+# checked: 2026-12-10 stated "a signal using optical fiber for communication will travel at around 200,000 kilometers per second."
 @url("https://en.wikipedia.org/wiki/Optical_fiber")
-@description("Speed of light in fiber (c / refractive index ~1.47, about 204,000 km/s or ~5 us per km)")
-let latency_network_fiber_speed = 299_792_458 m/s / 1.47
+@description("Speed of a signal in optical fiber: about 200,000 km/s, or 5 us per km")
+let latency_network_fiber_speed = 200_000 km/s
 
 # checked: 2026-12-10 derived "a signal using optical fiber for communication will travel at around 200,000 kilometers per second. Thus, a phone call carried by fiber between Sydney and New York, a 16,000-kilometer distance, means that there is a minimum delay of 80 milliseconds"
 @url("https://en.wikipedia.org/wiki/Optical_fiber")
-@description("Round-trip floor over fiber for a straight-line distance: 2 × distance / latency_network_fiber_speed; real routes are ~1.5-2x longer")
+@description("Round-trip floor over fiber for a straight-line distance: 2 × distance / latency_network_fiber_speed. Real routes are longer: the measured RTTs in the examples are 1.3 to 1.9 times this floor")
 @example("latency_network_fiber_rtt(100 km)")
+@example("latency_network_fiber_rtt(3_500 km)", "N. Virginia to Oregon, about 3,500 km. cloudping.co P50 over one day, read 2026-12-10: 62.54 and 67.29 ms")
+@example("latency_network_fiber_rtt(5_500 km)", "N. Virginia to Ireland, about 5,500 km. cloudping.co P50 over one day, read 2026-12-10: 68.91 and 69.57 ms")
+@example("latency_network_fiber_rtt(8_000 km)", "Oregon to Tokyo, about 8,000 km. cloudping.co P50 over one day, read 2026-12-10: 100.28 and 107.17 ms")
+@example("latency_network_fiber_rtt(15_700 km)", "N. Virginia to Sydney, about 15,700 km. cloudping.co P50 over one day, read 2026-12-10: 204.23 and 205.70 ms")
 fn latency_network_fiber_rtt(distance: Length) -> Time = 2 * distance / latency_network_fiber_speed
 
 # --- Cloud geography (AWS) ---
-# highlight: same AZ
-# checked: 2026-12-10 not stated "The instance will run ping (to measure latency) … us-east-1a us-east-1a 0.19 … us-east-1c us-east-1c 0.33"
-@url("https://www.bitsand.cloud/posts/cross-az-latencies")
-@description("RTT within one availability zone (~50-200 us; estimate, AWS publishes no figure, measure with ping)")
-let latency_network_same_az_rtt = 100 us
-
 # highlight: cross AZ
-# checked: 2026-12-10 not stated "we observed sub-millisecond latencies between most AZs … from 0.39 milliseconds in Osaka to 2.42 milliseconds in São Paulo"
-@url("https://www.bitsand.cloud/posts/cross-az-latencies")
-@description("RTT between AZs in one region (measured 0.39-2.42 ms across 28 regions, most under 1 ms; AWS: single-digit ms)")
+# checked: 2026-12-10 in range "This results in single-digit millisecond latency between resources in different Availability Zones in the same Region."
+@url("https://docs.aws.amazon.com/sap/latest/general/arch-guide-architecture-guidelines-and-decisions.html")
+@description("Latency between AZs in one AWS Region: an estimate at the low end of the single-digit milliseconds AWS states")
 let latency_network_cross_az_rtt = 1 ms
 
-# checked: 2026-12-10 not stated "AWS Region Latency Matrix … P50 … 1 Day … To \ From … us-east-1 … 67.29 ms … us-west-2 … 62.54 ms"
-@url("https://www.cloudping.co/")
-@description("RTT US East <-> US West (us-east-1 <-> us-west-2, ~60-70 ms; etcd docs: ~50 ms within the US)")
-let latency_network_us_coast_rtt = 65 ms
-
-# highlight: transatlantic
-# checked: 2026-12-10 not stated "AWS Region Latency Matrix … P50 … 1 Day … To \ From … us-east-1 … 68.91 ms … eu-west-1 … 69.57 ms"
-@url("https://www.cloudping.co/")
-@description("RTT US East <-> Western Europe (us-east-1 <-> eu-west-1, ~70-80 ms)")
-let latency_network_transatlantic_rtt = 75 ms
-
-# checked: 2026-12-10 not stated "AWS Region Latency Matrix … P50 … 1 Day … To \ From … us-west-2 … 100.28 ms … ap-northeast-1 … 107.17 ms"
-@url("https://www.cloudping.co/")
-@description("RTT US West <-> Japan (us-west-2 <-> ap-northeast-1, ~100 ms)")
-let latency_network_transpacific_rtt = 100 ms
-
-# checked: 2026-12-10 not stated "AWS Region Latency Matrix … P50 … 1 Day … To \ From … us-east-1 … 205.70 ms … ap-southeast-2 … 204.23 ms"
-@url("https://www.cloudping.co/")
-@description("RTT US East <-> Australia (us-east-1 <-> ap-southeast-2, ~200 ms; etcd docs: up to 400 ms between continents)")
-let latency_network_antipodal_rtt = 200 ms
-
 # --- Last mile ---
-# checked: 2026-12-10 not stated "4G 1–50 Mbit/s < 100 ms … Core network latency … in practice, 30–100 ms … LTE HSPA+ HSPA EDGE GPRS Latency 40–50 ms"
+# checked: 2026-12-10 in range "LTE HSPA+ HSPA EDGE GPRS Latency 40–50 ms"
 @url("https://hpbn.co/mobile-networks/")
-@description("Mobile (4G LTE) RTT to the first internet hop (~50 ms; 3G is several hundred ms)")
+@description("Mobile (4G LTE) RTT: an estimate at the top of AT&T's measured 40-50 ms for its deployed LTE network")
 let latency_network_mobile_rtt = 50 ms
 
 # --- Protocol round trips (multiply by the RTT) ---
@@ -82,7 +60,7 @@ fn latency_network_new_connection(rtt: Time) -> Time = (latency_network_tcp_hand
 @description("Spanner TrueTime uncertainty epsilon (sawtooth 1-7 ms, ~4 ms most of the time); NTP over the internet is similar or worse")
 let latency_network_clock_uncertainty_truetime = 4 ms
 
-# checked: 2026-12-10 not stated "synchronize time within microseconds of UTC on Amazon EC2 instances … the expected microsecond-range accuracy"
-@url("https://aws.amazon.com/about-aws/whats-new/2023/11/amazon-time-sync-service-microsecond-accurate-time/")
-@description("Amazon Time Sync with PTP hardware clocks: microsecond-range accuracy on supported EC2 instances")
-let latency_network_clock_uncertainty_ptp = 1 us
+# checked: 2026-12-10 stated "When configured and synchronized correctly with the new PHC connection, you will typically see a clock error bound of under 40us."
+@url("https://aws.amazon.com/blogs/compute/its-about-time-microsecond-accurate-clocks-on-amazon-ec2-instances/")
+@description("Amazon Time Sync clock error bound with the PTP hardware clock on supported EC2 instances: typically under 40 us (under 100 us over NTP)")
+let latency_network_clock_uncertainty_ptp = 40 us

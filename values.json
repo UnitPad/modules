@@ -523,12 +523,8 @@
     },
     "latency::network": {
       "values": {
-        "latency_network_antipodal_rtt": {
-          "value": "200 ms",
-          "type": "Time"
-        },
         "latency_network_clock_uncertainty_ptp": {
-          "value": "1 µs",
+          "value": "40 µs",
           "type": "Time"
         },
         "latency_network_clock_uncertainty_truetime": {
@@ -540,15 +536,11 @@
           "type": "Time"
         },
         "latency_network_fiber_speed": {
-          "value": "2.03940e+8 m/s",
+          "value": "200_000 km/s",
           "type": "Velocity"
         },
         "latency_network_mobile_rtt": {
           "value": "50 ms",
-          "type": "Time"
-        },
-        "latency_network_same_az_rtt": {
-          "value": "100 µs",
           "type": "Time"
         },
         "latency_network_tcp_handshake_rtts": {
@@ -558,28 +550,36 @@
         "latency_network_tls13_handshake_rtts": {
           "value": "1",
           "type": "Scalar"
-        },
-        "latency_network_transatlantic_rtt": {
-          "value": "75 ms",
-          "type": "Time"
-        },
-        "latency_network_transpacific_rtt": {
-          "value": "100 ms",
-          "type": "Time"
-        },
-        "latency_network_us_coast_rtt": {
-          "value": "65 ms",
-          "type": "Time"
         }
       },
       "functions": {
         "latency_network_fiber_rtt": {
           "signature": "fn latency_network_fiber_rtt(distance: Length) -> Time",
-          "description": "Round-trip floor over fiber for a straight-line distance: 2 × distance / latency_network_fiber_speed; real routes are ~1.5-2x longer",
+          "description": "Round-trip floor over fiber for a straight-line distance: 2 × distance / latency_network_fiber_speed. Real routes are longer: the measured RTTs in the examples are 1.3 to 1.9 times this floor",
           "examples": [
             {
               "code": "latency_network_fiber_rtt(100 km)",
-              "value": "0.000980678 s",
+              "value": "0.001 s",
+              "type": "Time"
+            },
+            {
+              "code": "latency_network_fiber_rtt(3_500 km)",
+              "value": "0.035 s",
+              "type": "Time"
+            },
+            {
+              "code": "latency_network_fiber_rtt(5_500 km)",
+              "value": "0.055 s",
+              "type": "Time"
+            },
+            {
+              "code": "latency_network_fiber_rtt(8_000 km)",
+              "value": "0.08 s",
+              "type": "Time"
+            },
+            {
+              "code": "latency_network_fiber_rtt(15_700 km)",
+              "value": "0.157 s",
               "type": "Time"
             }
           ]
