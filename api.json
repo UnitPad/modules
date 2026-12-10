@@ -105,7 +105,6 @@
         "latency_hardware_hdd_random_access",
         "latency_hardware_nvme_read_4kb",
         "latency_hardware_read_1mb_hdd",
-        "latency_hardware_read_1mb_memory",
         "latency_hardware_read_1mb_nvme",
         "latency_hardware_read_1mb_sata_ssd"
       ],
@@ -161,8 +160,7 @@
         "latency_service_lambda_cold_start",
         "latency_service_redis_get",
         "latency_service_s3_express_first_byte",
-        "latency_service_s3_first_byte",
-        "latency_service_sql_point_query"
+        "latency_service_s3_first_byte"
       ],
       "functions": [],
       "units": [],

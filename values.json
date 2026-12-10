@@ -417,11 +417,7 @@
           "type": "Time"
         },
         "latency_hardware_read_1mb_hdd": {
-          "value": "0.005 s",
-          "type": "Time"
-        },
-        "latency_hardware_read_1mb_memory": {
-          "value": "0.00005 s",
+          "value": "0.00350877 s",
           "type": "Time"
         },
         "latency_hardware_read_1mb_nvme": {
@@ -429,7 +425,7 @@
           "type": "Time"
         },
         "latency_hardware_read_1mb_sata_ssd": {
-          "value": "0.00181818 s",
+          "value": "0.00178571 s",
           "type": "Time"
         }
       },
@@ -438,7 +434,7 @@
     "latency::llm": {
       "values": {
         "latency_llm_flop_h100": {
-          "value": "989 TFLOP/s",
+          "value": "1000 TFLOP/s",
           "type": "FloatingPointOperation / Time"
         },
         "latency_llm_hbm_b200": {
@@ -461,7 +457,7 @@
       "functions": {
         "latency_llm_decode_token": {
           "signature": "fn latency_llm_decode_token(weights: DigitalInformation, bandwidth: DigitalInformation / Time) -> Time",
-          "description": "Decode floor per token at batch size 1: weight bytes / memory bandwidth (70B params x 2 B on one H100: ~42 ms)",
+          "description": "Decode floor per token at batch size 1: weight bytes / memory bandwidth, leaving out the KV cache read, which adds to it at long context (70B params x 2 B on one H100: ~42 ms)",
           "examples": [
             {
               "code": "latency_llm_decode_token(140 GB, 3.35 TB/s)",
@@ -498,7 +494,7 @@
           "examples": [
             {
               "code": "latency_llm_prefill(70e9, 10_000, latency_llm_flop_h100, 0.5)",
-              "value": "2.83114 s",
+              "value": "2.8 s",
               "type": "Time"
             }
           ]
@@ -645,10 +641,6 @@
         },
         "latency_service_s3_first_byte": {
           "value": "150 ms",
-          "type": "Time"
-        },
-        "latency_service_sql_point_query": {
-          "value": "1 ms",
           "type": "Time"
         }
       },

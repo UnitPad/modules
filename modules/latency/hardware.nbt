@@ -1,29 +1,21 @@
 # Modern hardware latencies (2026)
-# Bulk reads are derived from the throughput modules (size / bandwidth) so the
-# two stay consistent; modules can't import each other, so the bandwidth is
-# repeated inline and named in each description.
+# A bulk read is 1 MB over the bandwidth its source states, named in its description.
 # Import with:  use latency::hardware    then use the latency_hardware_* values
 # title: Latency (hardware)
 # kind: benchmark
-# description: Current memory, NVMe, SSD, HDD, fsync, EBS and context-switch latencies (2026)
+# description: Current NVMe, SSD, HDD, fsync, EBS, context-switch and zstd latencies (2026)
 
-# --- Memory ---
-# highlight: 1 MB memory
-# checked: 2026-12-10 not stated "Top 20 Results for Shared-Memory Systems! … Main Table - Bandwidth in MB/s"
-@url("https://www.cs.virginia.edu/stream/")
-@description("Read 1 MB sequentially from memory on one core (1 MB / throughput_dram_core 20 GB/s)")
-let latency_hardware_read_1mb_memory = 1 MB / (20 GB/s)
-
-# checked: 2026-12-10 not stated "somewhere between 1.2 and 1.5 microseconds per context switch, accounting only for the direct cost, and pinning to a single core to avoid migration costs. Without pinning, the switch time goes up to ~2.2 microseconds"
+# --- CPU ---
+# checked: 2026-12-10 in range "somewhere between 1.2 and 1.5 microseconds per context switch, accounting only for the direct cost, and pinning to a single core to avoid migration costs. Without pinning, the switch time goes up to ~2.2 microseconds"
 @url("https://eli.thegreenplace.net/2018/measuring-context-switching-and-memory-overheads-for-linux-threads/")
-@description("Linux thread context switch, direct cost (measured 1.2-1.5 us pinned, ~2.2 us unpinned)")
+@description("Linux thread context switch, direct cost, an estimate of 1.5 us within the 1.2-1.5 us measured pinned to one core (~2.2 us unpinned; Haswell i7-4771)")
 let latency_hardware_context_switch = 1.5 us
 
 # --- NVMe / SSD ---
 # highlight: NVMe 4K QD1
-# checked: 2026-12-10 not stated "a modern NVMe SSD handles a random 4K read in roughly 20–70 µs"
+# checked: 2026-12-10 in range "a modern NVMe SSD handles a random 4K read in roughly 20–70 µs, compared to 100–200 µs for a SATA SSD"
 @url("https://simplyblock.io/glossary/nvme-latency/")
-@description("NVMe random 4 KB read at queue depth 1 (20-100 us; set by NAND read time, not PCIe generation)")
+@description("NVMe random 4 KB read at queue depth 1, an estimate of 60 us within the roughly 20-70 us a modern NVMe SSD takes (set by NAND read time, not PCIe generation)")
 let latency_hardware_nvme_read_4kb = 60 us
 
 # checked: 2026-12-10 stated "Experience up to 14,000 MB/s read speed."
@@ -31,28 +23,28 @@ let latency_hardware_nvme_read_4kb = 60 us
 @description("Read 1 MB sequentially from a PCIe 5.0 NVMe SSD (1 MB / 14 GB/s)")
 let latency_hardware_read_1mb_nvme = 1 MB / (14 GB/s)
 
-# checked: 2026-12-10 not stated "Consumer SSDs can offer transfer rates between 500 MB/s (SATA Gen3) to 15000 MB/s (PCIe NVMe Gen5)"
-@url("https://en.wikipedia.org/wiki/Solid-state_drive")
-@description("Read 1 MB sequentially from a SATA SSD (1 MB / 550 MB/s)")
-let latency_hardware_read_1mb_sata_ssd = 1 MB / (550 MB/s)
+# checked: 2026-12-10 stated "Samsung SSD 870 EVO … Interface SATA 6 Gb/s … Performance (Up to.) … Sequential Read 560 MB/s"
+@url("https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_EVO_Data_Sheet_Rev1.1_230509_10129500053000.pdf")
+@description("Read 1 MB sequentially from a SATA SSD (1 MB / 560 MB/s, the Samsung 870 EVO's rated sequential read, at the SATA 6 Gb/s limit)")
+let latency_hardware_read_1mb_sata_ssd = 1 MB / (560 MB/s)
 
 # highlight: fsync SSD
-# checked: 2026-12-10 not stated "For SSDs, the latency is often lower than 1ms."
+# checked: 2026-12-10 stated "For SSDs, the latency is often lower than 1ms."
 @url("https://etcd.io/docs/v3.5/op-guide/performance/")
-@description("fsync/fdatasync on SSD (etcd docs: often under 1 ms; enterprise drives with power-loss protection are ~tens of us)")
+@description("fsync/fdatasync on SSD, an upper bound: etcd docs say it is often lower than 1 ms")
 let latency_hardware_fsync_ssd = 1 ms
 
 # --- HDD (7,200 RPM) ---
 # highlight: HDD random
-# checked: 2026-12-10 not stated "SATA … 7200 … 73 – 79"
+# checked: 2026-12-10 in range "SATA … 7200 … 73 – 79"
 @url("https://en.wikipedia.org/wiki/IOPS")
-@description("HDD random 4 KB access, seek + rotation (1 / 75-80 IOPS; half a rotation alone is 4.17 ms)")
+@description("HDD random 4 KB access, seek + rotation, an estimate of 13 ms within one I/O at the 73-79 random IOPS of a 7,200 RPM SATA drive (12.7-13.7 ms)")
 let latency_hardware_hdd_random_access = 13 ms
 
-# checked: 2026-12-10 not stated "a typical 7,200-rpm desktop HDD has a sustained “disk-to- buffer ” data transfer rate up to 1,030 Mbit/s"
-@url("https://en.wikipedia.org/wiki/Hard_disk_drive")
-@description("Read 1 MB sequentially from HDD (1 MB / 200 MB/s)")
-let latency_hardware_read_1mb_hdd = 1 MB / (200 MB/s)
+# checked: 2026-12-10 stated "Exos X24 … Spindle Speed (RPM) 7200 RPM … Max. Sustained Transfer Rate OD (MB/s, MiB/s) 285/272"
+@url("https://www.seagate.com/content/dam/seagate/en_em/content-fragments/products/datasheets/exos-x24/exos-x24-DS2080-2307US-en_EM.pdf")
+@description("Read 1 MB sequentially from a 7,200 RPM HDD (1 MB / 285 MB/s, the Seagate Exos X24's max sustained rate at the outer diameter; inner tracks are slower)")
+let latency_hardware_read_1mb_hdd = 1 MB / (285 MB/s)
 
 # checked: 2026-12-10 stated "The typical fdatasync latency for a spinning disk is about 10ms."
 @url("https://etcd.io/docs/v3.5/op-guide/performance/")
@@ -61,14 +53,14 @@ let latency_hardware_fsync_hdd = 10 ms
 
 # --- Cloud block storage ---
 # highlight: EBS io2
-# checked: 2026-12-10 not stated "io2a volumes are designed to deliver an average latency of under 500 microseconds for 16KiB I/O operations."
-@url("https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html")
-@description("EBS io2 Block Express I/O, average for 16 KiB (AWS: under 500 us)")
+# checked: 2026-12-10 stated "When attached to Nitro-based instances, io2 volumes are designed to deliver an average latency of under 500 microseconds for 16KiB I/O operations."
+@url("https://docs.aws.amazon.com/ebs/latest/userguide/provisioned-iops.html")
+@description("EBS io2 (Block Express) average I/O latency for 16 KiB on a Nitro instance, an upper bound: AWS designs it to stay under 500 us")
 let latency_hardware_ebs_io2 = 500 us
 
-# checked: 2026-12-10 not stated "gp3 volumes provide single-digit millisecond latency"
+# checked: 2026-12-10 in range "gp3 volumes provide single-digit millisecond latency"
 @url("https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html")
-@description("EBS gp3 I/O (AWS: single-digit millisecond; ~1 ms typical)")
+@description("EBS gp3 I/O, an estimate of 1 ms within AWS's single-digit milliseconds")
 let latency_hardware_ebs_gp3 = 1 ms
 
 # --- CPU work ---

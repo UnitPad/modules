@@ -40,18 +40,18 @@ let latency_llm_hbm_h200 = 4.8 TB/s
 @description("NVIDIA B200 HBM bandwidth per GPU (DGX B200: 64 TB/s across 8 GPUs, 1,440 GB total)")
 let latency_llm_hbm_b200 = 8 TB/s
 
-# checked: 2026-12-10 not stated "GPU Memory Bandwidth … 3.35TB/s"
-@url("https://www.nvidia.com/en-us/data-center/h100/")
-@description("Decode floor per token at batch size 1: weight bytes / memory bandwidth (70B params x 2 B on one H100: ~42 ms)")
+# checked: 2026-12-10 derived "For small batch sizes during generation (which is common), we can lower-bound our per-step latency by assuming we're memory bandwidth bound in both the attention and MLP blocks: Theoretical Min Step Time = (Batch Size × KV Cache Size + Parameter Size) / Total Memory Bandwidth"
+@url("https://jax-ml.github.io/scaling-book/inference/")
+@description("Decode floor per token at batch size 1: weight bytes / memory bandwidth, leaving out the KV cache read, which adds to it at long context (70B params x 2 B on one H100: ~42 ms)")
 @example("latency_llm_decode_token(140 GB, 3.35 TB/s)")
 fn latency_llm_decode_token(weights: DigitalInformation, bandwidth: DigitalInformation / Time) -> Time = weights / bandwidth
 
 # --- GPU compute (prefill is compute bound: every prompt token runs every weight) ---
 # highlight: H100 BF16
-# checked: 2026-12-10 not stated "BFLOAT16 Tensor Core * … 1,979 teraFLOPS … * With sparsity"
-@url("https://www.nvidia.com/en-us/data-center/h100/")
-@description("NVIDIA H100 SXM dense BF16 tensor compute (~989 TFLOP/s; the spec sheet's 1,979 is with sparsity). Real kernels reach ~40-60% of it")
-let latency_llm_flop_h100 = 989 TFLOP/s
+# checked: 2026-12-10 stated "Peak BF16 Tensor TFLOPS with FP32 Accumulate … 312/624 … 1000/2000 … 800/1600 … Effective TOPS / TFLOPS using the Sparsity feature"
+@url("https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/")
+@description("NVIDIA H100 SXM5 peak dense BF16 tensor compute: 1,000 TFLOP/s (NVIDIA's Hopper launch table, 2,000 with sparsity; the current H100 page lists 1,979 with sparsity, about 989 dense). Real kernels reach a fraction of the peak")
+let latency_llm_flop_h100 = 1000 TFLOP/s
 
 # checked: 2026-12-10 derived "Evaluating a forward pass of the Transformer involves roughly Cforward ≈ 2N + 2nlayer nctx dmodel add-multiply operations"
 @url("https://arxiv.org/abs/2001.08361")
