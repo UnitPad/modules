@@ -14,30 +14,30 @@ fn capacity_peak_rate<R: Dim>(avg: R / Time, factor: Scalar) -> R / Time = avg *
 fn capacity_peak_factor_from_share(share: Scalar, window: Time) -> Scalar = share * 1 day / window
 
 # highlight: seconds/day
-# checked: 2026-12-10 stated
+# checked: 2026-12-10 stated "On average, this is 24 hours (86,400 seconds)."
 @url("https://en.wikipedia.org/wiki/Day")
 @description("Seconds per day (~10^5 s, so QPS is roughly daily actions / 86_400 s)")
 let capacity_seconds_per_day = 86_400 s
 
-# checked: 2026-12-10 stated
+# checked: 2026-12-10 stated "the long-term average number of customers (L) in a stationary system is equal to the long-term average effective arrival rate (λ) multiplied by the average time that a customer spends in the system (W)"
 @url("https://en.wikipedia.org/wiki/Little%27s_law")
 @description("Concurrency in flight (Little's Law, L = lambda * W): rate times time")
 @example("capacity_concurrency(200 request/s, 0.5 s)")
 fn capacity_concurrency<R: Dim>(rate: R / Time, w: Time) -> R = rate * w
 
-# checked: 2026-12-10 derived
+# checked: 2026-12-10 derived "The average time spent waiting is 1/(μ − λ) − 1/μ = ρ/(μ − λ)."
 @url("https://en.wikipedia.org/wiki/M/M/1_queue")
 @description("M/M/1 mean queueing delay in units of service time, rho/(1-rho); requires 0 ≤ rho < 1. Values: 1.0 at 50%, 2.3 at 70%, 9.0 at 90%. A pool of many workers (M/M/c) queues far less at the same rho")
 @example("capacity_wait_multiplier(0.7)")
 fn capacity_wait_multiplier(rho: Scalar) -> Scalar = rho / (1 - rho)
 
-# checked: 2026-12-10 derived
+# checked: 2026-12-10 derived "can be computed using Little's law as 1/(μ − λ)."
 @url("https://en.wikipedia.org/wiki/M/M/1_queue")
 @description("M/M/1 mean response time in units of service time, 1/(1-rho); requires 0 ≤ rho < 1. Values: 2x at 50%, 3.3x at 70%, 10x at 90%")
 @example("capacity_response_multiplier(0.7)")
 fn capacity_response_multiplier(rho: Scalar) -> Scalar = 1 / (1 - rho)
 
-# checked: 2026-12-10 derived
+# checked: 2026-12-10 derived "We write ρ = λ/(c μ) for the server utilization and require ρ < 1 for the queue to be stable."
 @url("https://en.wikipedia.org/wiki/M/M/c_queue")
 @description("Nodes so each runs at or below a given utilization (0 < utilization ≤ 1): ceil(load / (per_node * utilization))")
 @example("capacity_nodes_with_utilization(5000 request/s, 1000 request/s, 0.7)", "The utilization 0.7 is an illustration. Choose the headroom your latency target needs")
@@ -50,19 +50,19 @@ fn capacity_nodes_with_utilization<D: Dim>(load: D, per_node: D, utilization: Sc
 @example("capacity_fanout_slow(0.01, 100)")
 fn capacity_fanout_slow(p_slow: Scalar, n: Scalar) -> Scalar = 1 - (1 - p_slow)^n
 
-# checked: 2026-12-10 stated
+# checked: 2026-12-10 stated "then a single user action may create 64 attempts (4^3) on the database."
 @url("https://sre.google/sre-book/addressing-cascading-failures/")
 @description("Load amplification when every layer retries: attempts^depth (Google SRE: 3 retries = 4 attempts at 3 layers is 64x)")
 @example("capacity_retry_amplification(4, 3)")
 fn capacity_retry_amplification(attempts: Scalar, depth: Scalar) -> Scalar = attempts^depth
 
-# checked: 2026-12-10 stated
+# checked: 2026-12-10 stated "C(N) = N / (1 + α(N − 1) + βN(N − 1))"
 @url("http://www.perfdynamics.com/Manifesto/USLscalability.html")
 @description("Universal Scalability Law relative throughput C(N) for node count N > 0, contention alpha ≥ 0, and coherency beta ≥ 0")
 @example("capacity_usl(8, 0.1, 0.01)")
 fn capacity_usl(n: Scalar, alpha: Scalar, beta: Scalar) -> Scalar = n / (1 + alpha * (n - 1) + beta * n * (n - 1))
 
-# checked: 2026-12-10 stated
+# checked: 2026-12-10 stated "Nmax = √((1 − α) / β)"
 @url("http://www.perfdynamics.com/Manifesto/USLscalability.html")
 @description("Node count where USL throughput peaks, N* = sqrt((1 - alpha) / beta). Requires 0 ≤ alpha < 1 and beta > 0")
 @example("capacity_usl_peak_nodes(0.1, 0.01)")

@@ -66,6 +66,15 @@ A value with an `@url` has a `# checked:` line directly above the `@url`. The li
 | `# checked: 2026-12-10 not stated` | On that date, someone read the source, and it does not state the figure |
 | `# checked: unverified` | Nobody has compared the value with its source |
 
+A dated line may end with a quote: the words of the source, in straight double quotes. A reader can then judge the status again
+without opening the page. Write the words as the page gives them. Join two parts of the page with `…`, and write a formula on one line.
+The quote is optional. Give one for each value that you mark `stated` or `derived`.
+
+```numbat
+# checked: 2026-12-10 derived "We write ρ = λ/(c μ) for the server utilization and require ρ < 1 for the queue to be stable."
+@url("https://en.wikipedia.org/wiki/M/M/c_queue")
+```
+
 ```numbat
 # highlight: Redis
 # checked: 2026-12-10 not stated
@@ -229,7 +238,7 @@ Rules for the shared units:
 |---|---|
 | A file name is kebab-case. A module defines a value or a function | `tools/style.mjs` |
 | The header: the `# Import with:` line, `# title:`, `# description:`, and `# highlight:` above a value | `tools/style.mjs` |
-| A value with an `@url` has a valid `# checked:` line directly above its one `@url`, a real date not in the future, and a known kind | `tools/check-docs.mjs` |
+| A value with an `@url` has a valid `# checked:` line directly above its one `@url`, a real date not in the future, a quote in straight double quotes if any, and a known kind | `tools/check-docs.mjs` |
 | A value that is `unverified`, `not stated` or older than its kind allows is listed in the summary of the weekly run | `tools/stale.mjs` |
 | A title and a description: no em dash, three dots, contraction or exclamation mark, no banned word, no `Numbat`, sentences of 20 words at most | `tools/style.mjs` |
 | Every value and function starts with the module path and has `@description` | `tools/style.mjs` |

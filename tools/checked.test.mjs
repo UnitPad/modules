@@ -14,15 +14,29 @@ const sourced = (checked) => [
 ];
 
 test('reads a checked line as a date and whether the source states the figure, or as unverified', () => {
-  assert.deepEqual(parseChecked('2026-12-10 stated'), { date: '2026-12-10', status: 'stated', backed: true });
-  assert.deepEqual(parseChecked('2026-12-10 derived'), { date: '2026-12-10', status: 'derived', backed: true });
-  assert.deepEqual(parseChecked('2026-12-10 not stated'), { date: '2026-12-10', status: 'not stated', backed: false });
+  const at = (status, backed, quote) => ({ date: '2026-12-10', status, backed, quote });
+  assert.deepEqual(parseChecked('2026-12-10 stated'), at('stated', true, undefined));
+  assert.deepEqual(parseChecked('2026-12-10 derived'), at('derived', true, undefined));
+  assert.deepEqual(parseChecked('2026-12-10 not stated'), at('not stated', false, undefined));
   assert.deepEqual(parseChecked('unverified'), { unverified: true });
   assert.match(parseChecked('2026-12-10').error, /stated/);
   assert.match(parseChecked('2026-12-10 guessed').error, /stated/);
   assert.match(parseChecked('2026-10 stated').error, /real date/);
   assert.match(parseChecked('2026-13-01 stated').error, /real date/);
   assert.match(parseChecked('2026-02-31 stated').error, /real date/);
+});
+
+test('reads a quote of the source after the status, and refuses one that is not a single straight-quoted text', () => {
+  assert.equal(
+    parseChecked('2026-12-10 stated "SET: 180180.17 requests per second"').quote,
+    'SET: 180180.17 requests per second',
+  );
+  assert.equal(parseChecked('2026-12-10 not stated "Expected: 20,000-100,000 ops/sec per node"').backed, false);
+  assert.match(parseChecked('2026-12-10 stated SET: 180180').error, /quote/);
+  assert.match(parseChecked('2026-12-10 stated ""').error, /quote/);
+  assert.match(parseChecked('2026-12-10 stated "a "b" c"').error, /quote/);
+  assert.match(parseChecked('unverified "words"').error, /no quote/);
+  assert.deepEqual(checkedIssues(module(sourced('2026-12-10 derived "ρ = λ/(c μ)"')), today), []);
 });
 
 test('ties each checked line, url and kind to the value under it, with the header kind as the default', () => {

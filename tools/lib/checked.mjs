@@ -8,6 +8,9 @@
  *   # checked: 2026-12-10 derived       the source states the relation that the value is worked out from
  *   # checked: 2026-12-10 not stated    the source was read and does not state the figure
  *   # checked: unverified               nobody has compared the value with its source
+ *
+ * After the status, a dated line may carry a quote: the source's own words, in straight double quotes, so that a reader can judge
+ * the status again (`# checked: 2026-12-10 stated "SET: 180180.17 requests per second"`).
  */
 
 /** The maximum age of a check, in months, by kind of value. The one place that sets it. */
@@ -23,19 +26,26 @@ export const MAX_AGE_MONTHS = {
 /** The statuses after a date, and whether the source backs the value (a value it does not back is due at once). */
 const STATUSES = { stated: true, derived: true, 'not stated': false };
 
-/** `2026-12-10 stated` → `{ date, status, backed }`, `unverified` → `{ unverified: true }`, anything else → `{ error }`. */
+/**
+ * `2026-12-10 stated "words"` → `{ date, status, backed, quote }` (`quote` undefined when there is none), `unverified` →
+ * `{ unverified: true }`, anything else → `{ error }`.
+ */
 export function parseChecked(value) {
   if (value === 'unverified') return { unverified: true };
-  const m = /^(\S+)\s+(stated|derived|not stated)$/.exec(value);
+  if (value.startsWith('unverified')) return { error: `\`# checked: ${value}\`: an unverified line has no quote` };
+  const m = /^(\S+)\s+(stated|derived|not stated)(?:\s+(.*))?$/.exec(value);
   if (!m)
     return {
       error: `\`# checked: ${value}\` is not \`YYYY-MM-DD\` and \`stated\`, \`derived\` or \`not stated\`, nor \`unverified\``,
     };
+  const q = m[3] === undefined ? undefined : /^"([^"]+)"$/.exec(m[3]);
+  if (m[3] !== undefined && !q)
+    return { error: `\`# checked: ${value}\`: the quote after the status is one "…" with no double quote inside` };
   const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(m[1]);
   const real =
     d && new Date(Date.UTC(Number(d[1]), Number(d[2]) - 1, Number(d[3]))).toISOString().slice(0, 10) === m[1];
   if (!real) return { error: `\`# checked: ${value}\` does not start with a real date (YYYY-MM-DD)` };
-  return { date: m[1], status: m[2], backed: STATUSES[m[2]] };
+  return { date: m[1], status: m[2], backed: STATUSES[m[2]], quote: q?.[1] };
 }
 
 const KIND = /^#\s*kind:\s*(.*?)\s*$/i;
