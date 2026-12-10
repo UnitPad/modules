@@ -995,39 +995,6 @@
       },
       "functions": {}
     },
-    "throughput::service": {
-      "values": {
-        "throughput_service_cache_ops": {
-          "value": "100_000 operation/s",
-          "type": "Operation / Time"
-        },
-        "throughput_service_db_read_ops": {
-          "value": "20000 operation/s",
-          "type": "Operation / Time"
-        },
-        "throughput_service_db_write_ops": {
-          "value": "5000 operation/s",
-          "type": "Operation / Time"
-        },
-        "throughput_service_kafka_msgs": {
-          "value": "500_000 message/s",
-          "type": "Message / Time"
-        },
-        "throughput_service_kafka_partition": {
-          "value": "10 MB/s",
-          "type": "DataRate"
-        },
-        "throughput_service_kafka_partitions_per_broker": {
-          "value": "4000",
-          "type": "Scalar"
-        },
-        "throughput_service_requests": {
-          "value": "10000 request/s",
-          "type": "Request / Time"
-        }
-      },
-      "functions": {}
-    },
     "throughput::storage": {
       "values": {
         "throughput_storage_hdd_rand_read": {

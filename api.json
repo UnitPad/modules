@@ -295,21 +295,6 @@
       "units": [],
       "dimensions": []
     },
-    "throughput::service": {
-      "prelude": false,
-      "values": [
-        "throughput_service_cache_ops",
-        "throughput_service_db_read_ops",
-        "throughput_service_db_write_ops",
-        "throughput_service_kafka_msgs",
-        "throughput_service_kafka_partition",
-        "throughput_service_kafka_partitions_per_broker",
-        "throughput_service_requests"
-      ],
-      "functions": [],
-      "units": [],
-      "dimensions": []
-    },
     "throughput::storage": {
       "prelude": false,
       "values": [
