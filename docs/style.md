@@ -53,6 +53,8 @@ A module does not declare whether it depends on the clock. UnitPad finds the lin
 - A rule of thumb with no public source behind the figure is not a `let`. Write a `fn` of the assumption, as
   `capacity_peak_rate(avg, factor)` does. The number goes only in an `@example`, and the example's note says that it is an
   illustration. Why: a sheet then writes its own assumption, and no figure looks sourced when it is not.
+- A `let` whose source does not state its figure (`not stated`) does not ship. Ship the figure that the source states, with its
+  conditions in the description, or write a `fn` as for a rule of thumb. `throughput::db` does both.
 - Say when a number is not documented: `estimate`, `~`, `rule of thumb`, `legacy whitepaper`.
 
 ### Checked dates
@@ -76,11 +78,12 @@ The quote is optional. Give one for each value that you mark `stated` or `derive
 ```
 
 ```numbat
-# highlight: Redis
-# checked: 2026-12-10 not stated
-@url("https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/benchmarks/")
-@description("Redis GET/SET on one instance, no pipelining (~10^5 ops/s)")
-let throughput_db_redis_ops = 150_000 operation/s
+# highlight: DynamoDB
+# kind: quota
+# checked: 2026-12-10 stated "Every partition in a DynamoDB table is designed to deliver a maximum capacity of 3,000 read units per second and 1,000 write units per second."
+@url("https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html")
+@description("DynamoDB writes per partition: 1,000 WCU/s (1 KB items)")
+let throughput_db_dynamodb_wcu = 1_000 dynamodb_wru/s
 ```
 
 - Set the date only for a value that you compared with its source. Never copy a date to a value that you did not read.
@@ -148,7 +151,7 @@ A card shows the description next to the definition, so the two must agree.
   `count_lambda_concurrency = 1_000 request`. A count nothing else measures (connections, partitions, parts) stays a plain
   number. So does a true ratio (an SLA, a compression ratio).
 - Name a count rate by what it counts, then add a qualifier: `_requests`, `_ops`, `_msgs`, `_records`, `_rows`, `_iops`, `_wcu`,
-  `_rcu`. Examples: `throughput_s3_get_requests_per_prefix`, `throughput_db_sql_read_ops_high`. Never use `_qps`, `_rps` or
+  `_rcu`. Examples: `throughput_s3_get_requests_per_prefix`, `throughput_db_redis_pipelined_ops`. Never use `_qps`, `_rps` or
   `_tps`. They do not say what is counted.
 - Price per request, operation or capacity unit with that unit in the denominator, so that a typed count times the price gives money.
   Give billable quantities that do not mix their own units. DynamoDB read and write request units are one example.

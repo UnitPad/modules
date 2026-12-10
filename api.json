@@ -248,11 +248,7 @@
     "throughput::db": {
       "prelude": false,
       "values": [
-        "throughput_db_cassandra_client_write_ops",
-        "throughput_db_cassandra_read_ops",
-        "throughput_db_cassandra_write_ops",
         "throughput_db_clickhouse_insert_requests",
-        "throughput_db_clickhouse_insert_rows",
         "throughput_db_dynamodb_rcu",
         "throughput_db_dynamodb_table_rcu",
         "throughput_db_dynamodb_table_wcu",
@@ -260,14 +256,9 @@
         "throughput_db_elasticsearch_index_records",
         "throughput_db_mongodb_ops",
         "throughput_db_redis_ops",
-        "throughput_db_redis_pipelined_ops",
-        "throughput_db_sql_node_ceiling_ops",
-        "throughput_db_sql_read_ops",
-        "throughput_db_sql_read_ops_high",
-        "throughput_db_sql_write_ops",
-        "throughput_db_sql_write_ops_high"
+        "throughput_db_redis_pipelined_ops"
       ],
-      "functions": [],
+      "functions": ["throughput_db_cassandra_client_write_ops"],
       "units": [],
       "dimensions": []
     },

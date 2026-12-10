@@ -863,25 +863,9 @@
     },
     "throughput::db": {
       "values": {
-        "throughput_db_cassandra_client_write_ops": {
-          "value": "16666.7 operation/s",
-          "type": "Operation / Time"
-        },
-        "throughput_db_cassandra_read_ops": {
-          "value": "25000 operation/s",
-          "type": "Operation / Time"
-        },
-        "throughput_db_cassandra_write_ops": {
-          "value": "50000 operation/s",
-          "type": "Operation / Time"
-        },
         "throughput_db_clickhouse_insert_requests": {
           "value": "1 request/s",
           "type": "Request / Time"
-        },
-        "throughput_db_clickhouse_insert_rows": {
-          "value": "1_000_000 row/s",
-          "type": "Row / Time"
         },
         "throughput_db_dynamodb_rcu": {
           "value": "3000 dynamodb_read_request_unit/s",
@@ -900,43 +884,35 @@
           "type": "DynamodbWriteRequestUnit / Time"
         },
         "throughput_db_elasticsearch_index_records": {
-          "value": "20000 record/s",
+          "value": "22000 record/s",
           "type": "Record / Time"
         },
         "throughput_db_mongodb_ops": {
-          "value": "50000 operation/s",
+          "value": "76113 operation/s",
           "type": "Operation / Time"
         },
         "throughput_db_redis_ops": {
-          "value": "150_000 operation/s",
+          "value": "180_180 operation/s",
           "type": "Operation / Time"
         },
         "throughput_db_redis_pipelined_ops": {
-          "value": "1_000_000 operation/s",
-          "type": "Operation / Time"
-        },
-        "throughput_db_sql_node_ceiling_ops": {
-          "value": "50000 operation/s",
-          "type": "Operation / Time"
-        },
-        "throughput_db_sql_read_ops": {
-          "value": "20000 operation/s",
-          "type": "Operation / Time"
-        },
-        "throughput_db_sql_read_ops_high": {
-          "value": "500_000 operation/s",
-          "type": "Operation / Time"
-        },
-        "throughput_db_sql_write_ops": {
-          "value": "5000 operation/s",
-          "type": "Operation / Time"
-        },
-        "throughput_db_sql_write_ops_high": {
-          "value": "45000 operation/s",
+          "value": "1_536_098 operation/s",
           "type": "Operation / Time"
         }
       },
-      "functions": {}
+      "functions": {
+        "throughput_db_cassandra_client_write_ops": {
+          "signature": "fn throughput_db_cassandra_client_write_ops<D: Dim>(replica_writes: D, replication_factor: Scalar) -> D",
+          "description": "Cassandra client-visible writes per node: replica writes per node / replication_factor, since each client write lands on replication_factor replicas",
+          "examples": [
+            {
+              "code": "throughput_db_cassandra_client_write_ops(50_000 operation/s, 3)",
+              "value": "16666.7 operation/s",
+              "type": "Operation / Time"
+            }
+          ]
+        }
+      }
     },
     "throughput::s3": {
       "values": {
