@@ -10,77 +10,77 @@
 # source: https://gist.github.com/jboner/2841832
 
 # highlight: L1
-# checked: unverified
+# checked: 2026-12-10 stated "L1 cache reference 0.5 ns"
 @url("https://gist.github.com/jboner/2841832")
 @description("L1 cache reference")
 let latency_l1_cache = 0.5 ns
 
-# checked: unverified
+# checked: 2026-12-10 stated "Branch mispredict 5 ns"
 @url("https://gist.github.com/jboner/2841832")
 @description("Branch mispredict")
 let latency_branch_mispredict = 5 ns
 
-# checked: unverified
+# checked: 2026-12-10 stated "L2 cache reference 7 ns 14x L1 cache"
 @url("https://gist.github.com/jboner/2841832")
 @description("L2 cache reference (14× L1)")
 let latency_l2_cache = 7 ns
 
-# checked: unverified
+# checked: 2026-12-10 stated "Mutex lock/unlock 25 ns"
 @url("https://gist.github.com/jboner/2841832")
 @description("Mutex lock / unlock")
 let latency_mutex_lock = 25 ns
 
 # highlight: memory
-# checked: unverified
+# checked: 2026-12-10 stated "Main memory reference 100 ns 20x L2 cache, 200x L1 cache"
 @url("https://gist.github.com/jboner/2841832")
 @description("Main memory reference (20× L2, 200× L1)")
 let latency_main_memory = 100 ns
 
-# checked: unverified
+# checked: 2026-12-10 stated "Compress 1K bytes with Zippy 3,000 ns 3 us"
 @url("https://gist.github.com/jboner/2841832")
 @description("Compress 1 KB with Zippy")
 let latency_compress_1kb = 3 us
 
-# checked: unverified
+# checked: 2026-12-10 stated "Send 1K bytes over 1 Gbps network 10,000 ns 10 us"
 @url("https://gist.github.com/jboner/2841832")
 @description("Send 1 KB over a 1 Gbps network")
 let latency_send_1kb_1gbps = 10 us
 
 # highlight: SSD 4K
-# checked: unverified
+# checked: 2026-12-10 stated "Read 4K randomly from SSD* 150,000 ns 150 us ~1GB/sec SSD"
 @url("https://gist.github.com/jboner/2841832")
 @description("Read 4 KB randomly from SSD (~1 GB/s)")
 let latency_read_4kb_ssd = 150 us
 
-# checked: unverified
+# checked: 2026-12-10 stated "Read 1 MB sequentially from memory 250,000 ns 250 us"
 @url("https://gist.github.com/jboner/2841832")
 @description("Read 1 MB sequentially from memory")
 let latency_read_1mb_memory = 250 us
 
 # highlight: DC RTT
-# checked: unverified
+# checked: 2026-12-10 stated "Round trip within same datacenter 500,000 ns 500 us"
 @url("https://gist.github.com/jboner/2841832")
 @description("Round trip within the same datacenter")
 let latency_datacenter_roundtrip = 500 us
 
-# checked: unverified
+# checked: 2026-12-10 stated "Read 1 MB sequentially from SSD* 1,000,000 ns 1,000 us 1 ms ~1GB/sec SSD, 4X memory"
 @url("https://gist.github.com/jboner/2841832")
 @description("Read 1 MB sequentially from SSD (~1 GB/s, 4× memory)")
 let latency_read_1mb_ssd = 1 ms
 
 # highlight: disk seek
-# checked: unverified
+# checked: 2026-12-10 stated "Disk seek 10,000,000 ns 10,000 us 10 ms 20x datacenter roundtrip"
 @url("https://gist.github.com/jboner/2841832")
 @description("Disk seek (20× datacenter round trip)")
 let latency_disk_seek = 10 ms
 
-# checked: unverified
+# checked: 2026-12-10 stated "Read 1 MB sequentially from disk 20,000,000 ns 20,000 us 20 ms 80x memory, 20X SSD"
 @url("https://gist.github.com/jboner/2841832")
 @description("Read 1 MB sequentially from disk (80× memory, 20× SSD)")
 let latency_read_1mb_disk = 20 ms
 
 # highlight: CA→NL
-# checked: unverified
+# checked: 2026-12-10 stated "Send packet CA->Netherlands->CA 150,000,000 ns 150,000 us 150 ms"
 @url("https://gist.github.com/jboner/2841832")
 @description("Send a packet California → Netherlands → California")
 let latency_send_packet_ca_nl_ca = 150 ms
