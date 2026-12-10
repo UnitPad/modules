@@ -5,7 +5,6 @@ import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { readModule } from './lib/definitions.mjs';
 import {
-  checkedIssues,
   definitionIssues,
   highlightIssues,
   importHeaderIssues,
@@ -54,14 +53,6 @@ test('the import line is the one the guide gives, with "and functions" when ther
     importHeaderIssues('# Import with:  use a::b    then use the a_b_* values', read('let a_b_x = 1'), 'a::b'),
     [],
   );
-});
-
-test('`# checked:` is a month that is not in the future, or `unverified`', () => {
-  assert.deepEqual(checkedIssues('# checked: 2026-10'), []);
-  assert.deepEqual(checkedIssues('# checked: unverified'), []);
-  assert.match(checkedIssues('# title: x')[0], /no `# checked/);
-  assert.match(checkedIssues('# checked: 2026-13')[0], /not a month/);
-  assert.match(checkedIssues('# checked: 2099-01')[0], /future/);
 });
 
 test('a highlight has a label and stands above a value, not a function', () => {

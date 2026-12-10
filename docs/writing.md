@@ -36,6 +36,9 @@ its approved-word dictionary.
 | **maintainer** | A person who merges and releases | owner, admin |
 | **value** | A `let` or a `fn` in a module | variable, constant (for a `let` that a module exports) |
 | **source** | The page that a number comes from | reference, citation |
+| **checked date** | The date on a value's `# checked:` line: when someone last compared the value with its source | verified date, last reviewed |
+| **kind** | The class of a value (`price`, `quota`, `spec` and others) that sets how old its checked date may get | category, type |
+| **due** | A value that `tools/stale.mjs` lists: never checked, not stated by its source, or older than its kind allows | stale, expired (for a value) |
 | **documentation card** | The card that UnitPad shows for a name or a module. After the first use, **card** | tooltip, popup |
 | **pin** | The exact version that UnitPad depends on | lock, freeze |
 | **check** | A tool that fails when a rule is broken | lint, validation |

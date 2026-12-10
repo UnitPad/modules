@@ -5,7 +5,7 @@
 # memory-bandwidth bound, so latency_llm_decode_token gives a floor from first principles.
 # Import with:  use latency::llm    then use the latency_llm_* values and functions
 # title: Latency (LLM)
-# checked: unverified
+# kind: spec
 # description: Response time from first-token time and token rate, GPU memory bandwidth and compute, and decode/prefill/KV-cache math
 # vendor: nvidia
 # source: https://artificialanalysis.ai/
@@ -17,24 +17,30 @@
 fn latency_llm_response(first_token: Time, tokens: Scalar, tokens_per_second: Frequency) -> Time = first_token + tokens / tokens_per_second
 
 # --- Tokens ---
+# kind: llm
+# checked: unverified
 @url("https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them")
 @description("Tokens per English word (~1.3; 1 token is ~0.75 words or ~4 characters; tokenizer-specific)")
 let latency_llm_tokens_per_word = 1.33
 
 # --- GPU memory bandwidth (decode reads every weight once per token) ---
+# checked: unverified
 @url("https://www.nvidia.com/en-us/data-center/h100/")
 @description("NVIDIA H100 SXM HBM bandwidth (3.35 TB/s, 80 GB)")
 let latency_llm_hbm_h100 = 3.35 TB/s
 
 # highlight: H200 HBM
+# checked: unverified
 @url("https://www.nvidia.com/en-us/data-center/h200/")
 @description("NVIDIA H200 HBM bandwidth (4.8 TB/s, 141 GB)")
 let latency_llm_hbm_h200 = 4.8 TB/s
 
+# checked: unverified
 @url("https://www.nvidia.com/en-us/data-center/dgx-b200/")
 @description("NVIDIA B200 HBM bandwidth per GPU (DGX B200: 64 TB/s across 8 GPUs, 1,440 GB total)")
 let latency_llm_hbm_b200 = 8 TB/s
 
+# checked: unverified
 @url("https://www.nvidia.com/en-us/data-center/h100/")
 @description("Decode floor per token at batch size 1: weight bytes / memory bandwidth (70B params x 2 B on one H100: ~42 ms)")
 @example("latency_llm_decode_token(140 GB, 3.35 TB/s)")
@@ -42,21 +48,25 @@ fn latency_llm_decode_token(weights: DigitalInformation, bandwidth: DigitalInfor
 
 # --- GPU compute (prefill is compute bound: every prompt token runs every weight) ---
 # highlight: H100 BF16
+# checked: unverified
 @url("https://www.nvidia.com/en-us/data-center/h100/")
 @description("NVIDIA H100 SXM dense BF16 tensor compute (~989 TFLOP/s; the spec sheet's 1,979 is with sparsity). Real kernels reach ~40-60% of it")
 let latency_llm_flop_h100 = 989 TFLOP/s
 
+# checked: unverified
 @url("https://arxiv.org/abs/2001.08361")
 @description("Forward-pass compute for a dense transformer: 2 x params x tokens (Kaplan et al. 2020, C_forward ≈ 2N per token; attention adds a little at long context)")
 @example("latency_llm_forward_flop(70e9, 1_000) -> TFLOP")
 fn latency_llm_forward_flop(params: Scalar, tokens: Scalar) -> FloatingPointOperation = 2 * params * tokens * FLOP
 
+# checked: unverified
 @url("https://arxiv.org/abs/2001.08361")
 @description("Prefill floor: latency_llm_forward_flop(params, tokens) / (compute x utilization), with 0 < utilization ≤ 1 (70B params, 10K tokens, one H100 at 50%: ~2.8 s)")
 @example("latency_llm_prefill(70e9, 10_000, latency_llm_flop_h100, 0.5)")
 fn latency_llm_prefill(params: Scalar, tokens: Scalar, compute: FloatingPointOperation / Time, utilization: Scalar) -> Time =
   latency_llm_forward_flop(params, tokens) / (compute * utilization)
 
+# checked: unverified
 @url("https://arxiv.org/abs/2309.06180")
 @description("KV cache bytes per token: 2 (K and V) x layers x kv_heads x head_dim x bytes per value")
 @example("latency_llm_kv_bytes_per_token(32, 8, 128, 2 B)")

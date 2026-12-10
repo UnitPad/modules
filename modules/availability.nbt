@@ -4,51 +4,60 @@
 # correlated failures (same rack, AZ, deploy, config push) make reality worse.
 # Import with:  use availability    then use the availability_* values and functions
 # title: Availability
-# checked: unverified
+# kind: quota
 # description: Nines and downtime budgets, serial/parallel composition, MTBF/MTTR, error budget burn rate, disk AFR, S3/EC2 durability and SLAs
 # vendor: aws, backblaze
 
+# checked: unverified
 @url("https://en.wikipedia.org/wiki/High_availability")
 @description("Availability with n nines (n ≥ 0): availability_nines(4) is 0.9999")
 @example("availability_nines(4)")
 fn availability_nines(n: Scalar) -> Scalar = 1 - 10^(-n)
 
+# checked: unverified
 @url("https://en.wikipedia.org/wiki/High_availability")
 @description("Downtime per year at availability fraction a (0 ≤ a ≤ 1; pass 0.999 or 99.9%, not 99.9). 99.9% is ~8.8 h, 99.99% is ~53 min, 99.999% is ~5.3 min")
 @example("availability_downtime_year(0.999)")
 fn availability_downtime_year(a: Scalar) -> Time = (1 - a) * 1 year
 
+# checked: unverified
 @url("https://en.wikipedia.org/wiki/High_availability")
 @description("Average downtime per month at availability fraction a (0 ≤ a ≤ 1; pass 0.999 or 99.9%, not 99.9), using Numbat's average month unit. 99.9% is ~44 min, 99.99% is ~4.4 min")
 @example("availability_downtime_month(0.999)")
 fn availability_downtime_month(a: Scalar) -> Time = (1 - a) * 1 month
 
+# checked: unverified
 @url("https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/availability.html")
 @description("Availability of two components in series (both must work): multiply their availability fractions a and b, each from 0 to 1")
 @example("availability_serial(0.99, 0.999)")
 fn availability_serial(a: Scalar, b: Scalar) -> Scalar = a * b
 
+# checked: unverified
 @url("https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/availability.html")
 @description("Availability of n independent replicas where any one suffices: 1 - (1 - a)^n. Pass availability a from 0 to 1 and a nonnegative replica count n")
 @example("availability_parallel(0.99, 3)")
 fn availability_parallel(a: Scalar, n: Scalar) -> Scalar = 1 - (1 - a)^n
 
+# checked: unverified
 @url("https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/availability.html")
 @description("Availability estimated from mean time between failures and mean time to recover: mtbf / (mtbf + mttr). AWS example: an MTBF of 150 days and an MTTR of 1 hour is about 99.97%")
 @example("availability_from_mtbf(150 days, 1 hour)")
 fn availability_from_mtbf(mtbf: Time, mttr: Time) -> Scalar = mtbf / (mtbf + mttr)
 
 # --- Error budget and burn rate (Google SRE Workbook, chapter 5) ---
+# checked: unverified
 @url("https://sre.google/workbook/alerting-on-slos/")
 @description("Burn rate: how fast, relative to the SLO, a service uses its error budget. It is error_rate / (1 - slo), with error_rate from 0 to 1 (pass 0.0072 or 0.72%, not 0.72) and slo as 0.9995 or 99.95%. A burn rate of 1 uses exactly the whole budget over the SLO period. Unreliable at low traffic: one failed request can give a very high burn rate")
 @example("availability_burn_rate(0.72%, 99.95%)")
 fn availability_burn_rate(error_rate: Scalar, slo: Scalar) -> Scalar = error_rate / (1 - slo)
 
+# checked: unverified
 @url("https://sre.google/workbook/alerting-on-slos/")
 @description("Fraction of the error budget used when a burn rate holds for a window: burn * window / period. Workbook example: 36 times over 1 hour in a 30-day period uses 5%")
 @example("availability_budget_consumed(36, 1 hour, 30 days)")
 fn availability_budget_consumed(burn: Scalar, window: Time, period: Time) -> Scalar = burn * window / period
 
+# checked: unverified
 @url("https://sre.google/workbook/alerting-on-slos/")
 @description("Burn rate at which an alert window uses a given fraction of the budget: consumed * period / window, the formula of availability_budget_consumed solved for the burn rate. Workbook Table 5-8: 2% in 1 hour of a 30-day period is 14.4, and 5% in 6 hours is 6")
 @example("availability_burn_threshold(2%, 1 hour, 30 days)")
@@ -56,32 +65,39 @@ fn availability_burn_threshold(consumed: Scalar, window: Time, period: Time) -> 
 
 # --- Measured failure rates ---
 # highlight: HDD AFR
+# checked: unverified
 @url("https://www.backblaze.com/blog/backblaze-drive-stats-for-2025/")
 @description("Hard drive annualized failure rate (Backblaze 2025: 1.36% across ~344k drives; lifetime 1.30%)")
 let availability_hdd_afr = 0.0136
 
+# checked: unverified
 @url("https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html")
 @description("EBS gp3/gp2 volume annual failure rate (AWS: no higher than 0.2%)")
 let availability_ebs_afr = 0.002
 
 # --- Provider design targets and SLAs ---
 # highlight: S3 durability
+# checked: unverified
 @url("https://aws.amazon.com/s3/storage-classes/")
 @description("S3 Standard designed durability (11 nines)")
 let availability_s3_durability = 0.99999999999
 
+# checked: unverified
 @url("https://aws.amazon.com/s3/storage-classes/")
 @description("S3 Standard designed availability (99.99%)")
 let availability_s3_designed = 0.9999
 
+# checked: unverified
 @url("https://aws.amazon.com/s3/sla/")
 @description("S3 Standard availability SLA, what AWS credits against (99.9%)")
 let availability_s3_sla = 0.999
 
+# checked: unverified
 @url("https://aws.amazon.com/compute/sla/")
 @description("EC2 region-level SLA for instances spread over multiple AZs (99.99%)")
 let availability_ec2_region_sla = 0.9999
 
+# checked: unverified
 @url("https://aws.amazon.com/compute/sla/")
 @description("EC2 single-instance SLA (99.5%, ~3.6 h/month)")
 let availability_ec2_instance_sla = 0.995

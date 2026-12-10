@@ -23,8 +23,8 @@ it. The numbers are facts. The descriptions are your words, so paraphrase the so
 
 ## Change a module
 
-1. Edit the file. Follow [`docs/style.md`](docs/style.md). Every value has a `@description`. A value with a source has an `@url`. A number
-   with no primary source says so in its description (`estimate`, `rule of thumb`).
+1. Edit the file. Follow [`docs/style.md`](docs/style.md). Every value has a `@description`. A value with a source has an `@url` and a
+   `# checked:` line. A rule of thumb with no public source is a function, with the number only in an example.
 2. Run it in the Numbat command line. The modules are plain Numbat, so the official `numbat` program can load them.
 
    ```bash
@@ -35,7 +35,8 @@ it. The numbers are facts. The descriptions are your words, so paraphrase the so
    Not run yet. To have the shared units too, put `use units::systems` in your `init.nbt`.
 3. Open a pull request. The template asks for the source page of each value you add or change, and for the figure as that page gives
    it. A reviewer can then check it without searching. Paraphrase the description. Do not paste the vendor's text.
-4. Raise the module's `# checked:` month only for the values you compared with their sources.
+4. For each value that you compared with its source, set its `# checked:` line to the date and to `stated` or `not stated`.
+   [`docs/style.md`](docs/style.md) gives the form.
 
 ## What you can run
 
@@ -46,12 +47,12 @@ The packages are installed with [pnpm](https://pnpm.io), at the version that `pa
 | `node tools/pack-check.mjs` | Checks that a release would hold only the package's files |
 | `pnpm install --frozen-lockfile`, then `pnpm run check` | Runs everything below, the formatter, the linters and the tests |
 | `pnpm test` | Runs the tests of the checks below |
-| `node tools/check-docs.mjs` | Checks the documents here against [`docs/writing.md`](docs/writing.md) |
+| `node tools/check-docs.mjs` | Checks the documents here against [`docs/writing.md`](docs/writing.md), and that each sourced value has a `# checked:` line and a kind |
 | `node tools/install-numbat.mjs` | Installs the official `numbat` program, at the pinned version and checksum, into `.numbat/` |
 | `node tools/style.mjs` | Holds every module to the rules of `docs/style.md` |
 | `node tools/values.mjs` | Runs every module in `numbat` and compares each value with the last release |
 | `node tools/api.mjs` | Checks that the version has moved as far as the names require |
-| `node tools/stale.mjs` | Lists the modules that are older than a year or `unverified` |
+| `node tools/stale.mjs` | Lists the sourced values that are due a check: `unverified`, `not stated`, or older than their kind allows |
 | `node tools/links.mjs` | Lists the sources that no longer answer |
 
 Each needs only Node, and pnpm for the first two. `pnpm run check` also holds every module to the rules of [`docs/style.md`](docs/style.md). A reviewer reads for the numbers and their
@@ -65,9 +66,10 @@ which takes about 20 seconds. The tests and the values check run in CI. Skip the
 
 ## Keeping numbers true
 
-Numbers go out of date. Each module says when it was last checked (`# checked: YYYY-MM`, or `unverified`), and UnitPad shows that on
-the module's card. A schedule runs `tools/stale.mjs` and `tools/links.mjs` and lists what is due. Checking a module that is due, and
-replacing a dead source, are good first contributions.
+Numbers go out of date. Each value with a source has a `# checked:` line: the date someone compared it with the source, or
+`unverified`. Its kind sets how old that date may get. A weekly schedule runs `node tools/stale.mjs --fail` and
+`tools/links.mjs`. Each run fails when a value is due or a source does not answer. Checking a value that is due, and replacing a dead
+source, are good first contributions.
 
 ## Version numbers
 

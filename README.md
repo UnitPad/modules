@@ -14,7 +14,7 @@ throughput_s3_get_requests_per_prefix * 4
 
 ## In UnitPad
 
-Open the Modules menu, or type `use` in a sheet. The module's card shows its source and the month its numbers were last checked.
+Open the Modules menu, or type `use` in a sheet. Each sourced value in a module says the date it was last compared with its source, and whether the source states the figure.
 
 ## In the Numbat command line
 

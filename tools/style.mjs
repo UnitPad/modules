@@ -10,8 +10,8 @@
  * The rules:
  *   files      a module file is kebab-case, and a module defines a value or a function; the manifest has a known format, a prelude,
  *              unique menu types, and a menu entry for the type of every module
- *   header     the `# Import with:` line is the one the guide gives; `# title:` and `# description:` are there; `# checked:` is a
- *              month or `unverified`; `# highlight:` stands above a value
+ *   header     the `# Import with:` line is the one the guide gives; `# title:` and `# description:` are there; `# highlight:`
+ *              stands above a value (the `# checked:` line of each sourced value is held by `tools/check-docs.mjs`)
  *   text       a title and a description have no em dash, no `...`, no contraction, no `!`, no banned word, no `Numbat`, and no
  *              sentence of more than 20 words
  *   names      each value and function starts with the module path and has `@description`
@@ -73,16 +73,6 @@ export function importHeaderIssues(text, definitions, id) {
   const fns = definitions.some((d) => d.kind === 'fn');
   const expected = `# Import with:  use ${id}    then use the ${id.replaceAll('::', '_')}_* values${fns ? ' and functions' : ''}`;
   return text.split('\n').includes(expected) ? [] : [`header must have the line: ${expected}`];
-}
-
-/** `# checked: 2026-10` (a month, not in the future) or `# checked: unverified`. */
-export function checkedIssues(text) {
-  const found = /^#\s*checked:\s*(\S+)\s*$/im.exec(text)?.[1];
-  if (found === undefined) return ['the header has no `# checked: YYYY-MM` (or `# checked: unverified`)'];
-  if (found === 'unverified') return [];
-  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(found))
-    return [`\`# checked: ${found}\` is not a month (YYYY-MM) or \`unverified\``];
-  return found > new Date().toISOString().slice(0, 7) ? [`\`# checked: ${found}\` is in the future`] : [];
 }
 
 /** `# highlight: Label` stands above a value: it has a label, and the definition after it is a `let`. */
@@ -248,7 +238,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       id,
       definitionIssues(definitions, id),
       importHeaderIssues(text, definitions, id),
-      checkedIssues(text),
       highlightIssues(text, definitions),
       rateWordIssues(definitions),
     );

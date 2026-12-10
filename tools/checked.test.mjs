@@ -1,0 +1,67 @@
+/** The checked dates (`lib/checked.mjs`): what check-docs refuses, and what stale lists as due. Run with `pnpm test`. */
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { test } from 'node:test';
+import { checkedIssues, dueValues, MAX_AGE_MONTHS, monthsSince, parseChecked, valuesOf } from './lib/checked.mjs';
+
+const today = new Date('2026-12-10T12:00:00Z');
+const module = (lines, kind = 'spec') => `# title: T\n# kind: ${kind}\n\n${lines.join('\n')}\n`;
+const sourced = (checked) => [
+  ...(checked === undefined ? [] : [`# checked: ${checked}`]),
+  '@url("https://example.com/")',
+  '@description("d")',
+  'let m_x = 1',
+];
+
+test('reads a checked line as a date and whether the source states the figure, or as unverified', () => {
+  assert.deepEqual(parseChecked('2026-12-10 stated'), { date: '2026-12-10', stated: true });
+  assert.deepEqual(parseChecked('2026-10 not stated'), { date: '2026-10', stated: false });
+  assert.deepEqual(parseChecked('unverified'), { unverified: true });
+  assert.match(parseChecked('2026-12-10').error, /stated/);
+  assert.match(parseChecked('2026-13-01 stated').error, /date/);
+});
+
+test('ties each checked line, url and kind to the value under it, with the header kind as the default', () => {
+  const values = valuesOf(
+    module([...sourced('unverified'), '', '# kind: quota', '@url("u")', 'let m_y = 2', '', 'let m_z = 3']),
+  );
+  assert.deepEqual(
+    values.map((v) => [v.name, v.checked, v.kind, v.url]),
+    [
+      ['m_x', 'unverified', 'spec', 'https://example.com/'],
+      ['m_y', undefined, 'quota', 'u'],
+      ['m_z', undefined, 'spec', undefined],
+    ],
+  );
+});
+
+test('refuses a sourced value without a checked line, a bad line, a future date and an unknown kind', () => {
+  assert.deepEqual(checkedIssues(module(sourced('2026-12-10 stated')), today), []);
+  assert.deepEqual(checkedIssues(module(sourced('unverified')), today), []);
+  assert.deepEqual(checkedIssues(module(['@description("d")', 'let m_x = 1']), today), []);
+  assert.match(checkedIssues(module(sourced()), today)[0], /no `# checked:`/);
+  assert.match(checkedIssues(module(sourced('soon')), today)[0], /is not/);
+  assert.match(checkedIssues(module(sourced('2027-01-01 stated')), today)[0], /future/);
+  assert.match(checkedIssues(module(sourced('unverified'), 'vibes'), today)[0], /not one of/);
+  assert.match(checkedIssues(`# title: T\n\n${sourced('unverified').join('\n')}`, today)[0], /no kind/);
+});
+
+test('lists as due a value never checked, one whose source does not state it, and one older than its kind allows', () => {
+  assert.equal(monthsSince('2026-10-11', today), 1);
+  assert.equal(monthsSince('2026-10', today), 2);
+  assert.deepEqual(dueValues(module(sourced('2026-12-10 stated')), today), []);
+  assert.match(dueValues(module(sourced('unverified')), today)[0].why, /never/);
+  assert.match(dueValues(module(sourced('2026-12-10 not stated')), today)[0].why, /does not state/);
+  const old = `2026-${String(12 - MAX_AGE_MONTHS.price).padStart(2, '0')}-10 stated`;
+  assert.match(dueValues(module(sourced(old), 'price'), today)[0].why, /months ago/);
+  assert.deepEqual(dueValues(module(sourced(old), 'spec'), today), []);
+});
+
+test('every module of this repository passes check-docs, and stale lists what is due without failing unless asked', () => {
+  execFileSync('node', [new URL('./check-docs.mjs', import.meta.url).pathname], { encoding: 'utf8' });
+  const out = execFileSync('node', [new URL('./stale.mjs', import.meta.url).pathname], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore'],
+  });
+  assert.ok(out.length > 0);
+});

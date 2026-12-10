@@ -1,6 +1,7 @@
 name: Maintenance
 
-# Two lists that a pull request never runs: the modules that are due a check, and the sources that no longer answer.
+# Two lists that a pull request never runs: the sourced values that are due a check, and the sources that no longer answer.
+# Each job fails when its list is not empty, so GitHub tells the maintainer.
 on:
   schedule:
     - cron: '17 5 * * 1'
@@ -11,7 +12,7 @@ permissions:
 
 jobs:
   stale:
-    name: Modules due a check
+    name: Values due a check
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -19,13 +20,18 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 22
-      # The list is a to-do, not a failure: it is written to the summary of the run.
+      # The list goes to the summary of the run and to the log, and the job fails when anything is due.
       - run: |
+          set +e
+          node tools/stale.mjs --fail > stale.txt
+          status=$?
+          cat stale.txt
           {
-            echo '## Modules due a check'
+            echo '## Values due a check'
             echo
-            node tools/stale.mjs | sed 's/^/- /'
+            sed 's/^/- /' stale.txt
           } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
 
   links:
     name: Sources that no longer answer

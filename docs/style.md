@@ -27,7 +27,7 @@ Each module starts with comments that describe it:
 # title: Throughput (Storage)
 # description: One-line summary
 # source: https://example.com/reference
-# checked: 2026-10
+# kind: benchmark
 # vendor: aws, redis
 ```
 
@@ -37,13 +37,10 @@ Each module starts with comments that describe it:
 | `# title:` | Required. The label in the Modules menu. |
 | `# description:` | Required. One line, shown in the menu and on the module's card. |
 | `# source:` | Optional. A link on the module's card. |
-| `# checked:` | Required. The month someone last compared the numbers with their sources (`2026-10`), or `unverified`. |
+| `# kind:` | Required when a value has an `@url`. The kind of the module's values, which sets how old a check may get (see "Checked dates"). |
 | `# vendor:` | Optional. A comma list that the Modules filter box matches. |
 
-Raise `# checked:` only for what you compared. A module with one fixed value is not checked as a whole.
-
-A build never fails because a month is old. `tools/stale.mjs` lists the modules that are due, and `tools/links.mjs` lists the
-sources that no longer answer. A schedule runs both. A pull request never does.
+A module has no checked date of its own. Each sourced value has one (see "Checked dates").
 
 A module does not declare whether it depends on the clock. UnitPad finds the lines that read `now()` or `today()` and updates them.
 
@@ -57,6 +54,42 @@ A module does not declare whether it depends on the clock. UnitPad finds the lin
   `capacity_peak_rate(avg, factor)` does. The number goes only in an `@example`, and the example's note says that it is an
   illustration. Why: a sheet then writes its own assumption, and no figure looks sourced when it is not.
 - Say when a number is not documented: `estimate`, `~`, `rule of thumb`, `legacy whitepaper`.
+
+### Checked dates
+
+A value with an `@url` has a `# checked:` line among its lines, above the `@url`. The line takes one of three forms:
+
+| Line | Means |
+|---|---|
+| `# checked: 2026-12-10 stated` | On that date, someone read the source, and it states the figure |
+| `# checked: 2026-12-10 not stated` | On that date, someone read the source, and it does not state the figure |
+| `# checked: unverified` | Nobody has compared the value with its source |
+
+```numbat
+# highlight: Redis
+# checked: 2026-12-10 not stated
+@url("https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/benchmarks/")
+@description("Redis GET/SET on one instance, no pipelining (~10^5 ops/s)")
+let throughput_db_redis_ops = 150_000 operation/s
+```
+
+- Set the date only for a value that you compared with its source. Never copy a date to a value that you did not read.
+- The kind of a value sets the most months that its check may age. The kind is the module's `# kind:`. A `# kind:` line above one
+  value sets that value's kind. `throughput::db` marks its DynamoDB quotas this way.
+- `MAX_AGE_MONTHS` in `tools/lib/checked.mjs` is the one place that sets the age of each kind:
+
+  | Kind | Months | For |
+  |---|---|---|
+  | `llm` | 3 | A model's speed, tokenizer or price |
+  | `price` | 6 | A list price |
+  | `quota` | 6 | A cloud quota, limit or SLA that a vendor can change |
+  | `benchmark` | 24 | A measured rate or latency |
+  | `spec` | 36 | A published hardware or product specification |
+  | `standard` | 120 | A standard, a law of queueing, a unit of time |
+
+- `tools/stale.mjs` lists a value as due when it is `unverified`, when it is `not stated`, or when its date is older than its kind allows.
+  The weekly maintenance workflow runs it with `--fail`, so the run fails and the maintainer is told. A pull request never runs it.
+- `tools/links.mjs` lists the sources that no longer answer. The same workflow runs it.
 
 ### Functions
 
@@ -187,7 +220,9 @@ Rules for the shared units:
 | Rule | Held by |
 |---|---|
 | A file name is kebab-case. A module defines a value or a function | `tools/style.mjs` |
-| The header: the `# Import with:` line, `# title:`, `# description:`, `# checked:`, and `# highlight:` above a value | `tools/style.mjs` |
+| The header: the `# Import with:` line, `# title:`, `# description:`, and `# highlight:` above a value | `tools/style.mjs` |
+| A value with an `@url` has a valid `# checked:` line, not in the future, and a known kind | `tools/check-docs.mjs` |
+| A value that is `unverified`, `not stated` or older than its kind allows is listed, and the weekly run fails | `tools/stale.mjs --fail` |
 | A title and a description: no em dash, three dots, contraction or exclamation mark, no banned word, no `Numbat`, sentences of 20 words at most | `tools/style.mjs` |
 | Every value and function starts with the module path and has `@description` | `tools/style.mjs` |
 | A public function has an `@example` and a type on every parameter and on its result | `tools/style.mjs` |
