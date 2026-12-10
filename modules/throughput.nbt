@@ -26,7 +26,7 @@ let throughput_l3_per_cycle = 32 B
 # highlight: DRAM/socket
 # checked: 2026-12-10 derived "All processors in the series have support for up to 12 DDR5-6400 memory channels"
 @url("https://www.amd.com/content/dam/amd/en/documents/epyc-business-docs/datasheets/amd-epyc-9005-series-processor-datasheet.pdf")
-@description("DRAM bandwidth per server socket, peak, on AMD EPYC 9005: 12 DDR5-6400 channels x 6.4 GT/s x 8 B = 614.4 GB/s")
+@description("DRAM bandwidth per server socket, peak, on AMD EPYC 9005: 12 DDR5-6400 channels x 6.4 GT/s x 8 B = 614.4 GB/s; the 8 B per transfer is the DDR5 page's, as for throughput_dram_channel, which is a DDR5-4800 module")
 let throughput_dram_socket = 614.4 GB/s
 
 # checked: 2026-12-10 derived "DDR5-4800 (PC5-38400) … 64 GB/s assumes 8000 MT/s, each with 64 bits of bus width, then divided by 8 to convert from bits to bytes."

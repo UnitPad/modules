@@ -50,7 +50,7 @@ fn latency_llm_decode_token(weights: DigitalInformation, bandwidth: DigitalInfor
 # highlight: H100 BF16
 # checked: 2026-12-10 stated "Peak BF16 Tensor TFLOPS with FP32 Accumulate … 312/624 … 1000/2000 … 800/1600 … Effective TOPS / TFLOPS using the Sparsity feature"
 @url("https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/")
-@description("NVIDIA H100 SXM5 peak dense BF16 tensor compute: 1,000 TFLOP/s (NVIDIA's Hopper launch table, 2,000 with sparsity; the current H100 page lists 1,979 with sparsity, about 989 dense). Real kernels reach a fraction of the peak")
+@description("NVIDIA H100 SXM5 peak dense BF16 tensor compute: 1,000 TFLOP/s (NVIDIA's preliminary Hopper launch table, 2,000 with sparsity; the current H100 page lists 1,979 with sparsity, about 989 dense). Real kernels reach a fraction of the peak")
 let latency_llm_flop_h100 = 1000 TFLOP/s
 
 # checked: 2026-12-10 derived "Evaluating a forward pass of the Transformer involves roughly Cforward ≈ 2N + 2nlayer nctx dmodel add-multiply operations"

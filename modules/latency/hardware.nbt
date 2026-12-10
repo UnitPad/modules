@@ -25,13 +25,13 @@ let latency_hardware_read_1mb_nvme = 1 MB / (14 GB/s)
 
 # checked: 2026-12-10 stated "Samsung SSD 870 EVO … Interface SATA 6 Gb/s … Performance (Up to.) … Sequential Read 560 MB/s"
 @url("https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_EVO_Data_Sheet_Rev1.1_230509_10129500053000.pdf")
-@description("Read 1 MB sequentially from a SATA SSD (1 MB / 560 MB/s, the Samsung 870 EVO's rated sequential read, at the SATA 6 Gb/s limit)")
+@description("Read 1 MB sequentially from a SATA SSD (1 MB / 560 MB/s, the rated sequential read of the Samsung 870 EVO, a client drive, at the SATA 6 Gb/s limit)")
 let latency_hardware_read_1mb_sata_ssd = 1 MB / (560 MB/s)
 
 # highlight: fsync SSD
-# checked: 2026-12-10 stated "For SSDs, the latency is often lower than 1ms."
+# checked: 2026-12-10 in range "For SSDs, the latency is often lower than 1ms."
 @url("https://etcd.io/docs/v3.5/op-guide/performance/")
-@description("fsync/fdatasync on SSD, an upper bound: etcd docs say it is often lower than 1 ms")
+@description("fsync/fdatasync on SSD, an estimate at the bound etcd gives: often lower than 1 ms, so not a ceiling")
 let latency_hardware_fsync_ssd = 1 ms
 
 # --- HDD (7,200 RPM) ---
@@ -53,7 +53,7 @@ let latency_hardware_fsync_hdd = 10 ms
 
 # --- Cloud block storage ---
 # highlight: EBS io2
-# checked: 2026-12-10 stated "When attached to Nitro-based instances, io2 volumes are designed to deliver an average latency of under 500 microseconds for 16KiB I/O operations."
+# checked: 2026-12-10 in range "When attached to Nitro-based instances, io2 volumes are designed to deliver an average latency of under 500 microseconds for 16KiB I/O operations."
 @url("https://docs.aws.amazon.com/ebs/latest/userguide/provisioned-iops.html")
 @description("EBS io2 (Block Express) average I/O latency for 16 KiB on a Nitro instance, an upper bound: AWS designs it to stay under 500 us")
 let latency_hardware_ebs_io2 = 500 us

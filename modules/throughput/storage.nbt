@@ -43,7 +43,7 @@ let throughput_storage_hdd_rand_write = throughput_storage_hdd_rand_write_iops *
 # highlight: SATA seq
 # checked: 2026-12-10 stated "Samsung SSD 870 EVO … Performance (Up to.) … Sequential Read … 560 MB/s"
 @url("https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_EVO_Data_Sheet_Rev1.1_230509_10129500053000.pdf")
-@description("SATA SSD sequential read (Samsung SSD 870 EVO: up to 560 MB/s, near the SATA III link's 600 MB/s)")
+@description("SATA SSD sequential read (Samsung SSD 870 EVO, a client drive: up to 560 MB/s, near the SATA III link's 600 MB/s)")
 let throughput_storage_sata_ssd_seq_read = 560 MB/s
 
 # checked: 2026-12-10 stated "Sequential Write … 530 MB/s … Sequential Write performance measurements are based on Intelligent TurboWrite technology"
@@ -98,8 +98,8 @@ let throughput_storage_nvme_rand_write_iops = 360_000 IOPS
 # highlight: NVMe QD1
 # checked: 2026-12-10 in range "a modern NVMe SSD handles a random 4K read in roughly 20–70 µs"
 @url("https://simplyblock.io/glossary/nvme-latency/")
-@description("NVMe random 4 KB read IOPS at queue depth 1, what one synchronous thread sees: an estimate, 1 / 62.5 us, within the 20-70 us per 4K read that the source states (about 14k-50k IOPS)")
-let throughput_storage_nvme_rand_read_qd1_iops = 16_000 IOPS
+@description("NVMe random 4 KB read IOPS at queue depth 1, what one synchronous thread sees: 1 / 60 us, the estimate within the source's 20-70 us per 4K read that latency_hardware_nvme_read_4kb also uses")
+let throughput_storage_nvme_rand_read_qd1_iops = 1 io / 60 us -> IOPS
 
 # checked: 2026-12-10 derived "IOPS × (transfer size in bytes) = (bytes per second)"
 @url("https://en.wikipedia.org/wiki/IOPS")

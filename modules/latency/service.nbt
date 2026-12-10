@@ -9,7 +9,7 @@
 # highlight: Redis GET
 # checked: 2026-12-10 in range "typical operations complete in under one millisecond"
 @url("https://redis.io/tutorials/what-is-redis/")
-@description("Redis GET/SET seen by a client in-AZ, an estimate of 0.3 ms within Redis's own bound (typical operations complete in under 1 ms)")
+@description("Redis GET/SET seen by a client, an estimate of 0.3 ms within Redis's own bound (typical operations complete in under 1 ms)")
 let latency_service_redis_get = 0.3 ms
 
 # highlight: DynamoDB

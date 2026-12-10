@@ -551,7 +551,7 @@
       "functions": {
         "latency_network_fiber_rtt": {
           "signature": "fn latency_network_fiber_rtt(distance: Length) -> Time",
-          "description": "Round-trip floor over fiber for a straight-line distance: 2 × distance / latency_network_fiber_speed. Real routes are longer: the measured RTTs in the examples are 1.3 to 1.9 times this floor",
+          "description": "Round-trip floor over fiber for a straight-line distance: 2 × distance / latency_network_fiber_speed. Real routes are longer: the measured RTTs in the examples are 1.25 to 1.92 times this floor",
           "examples": [
             {
               "code": "latency_network_fiber_rtt(100 km)",
@@ -978,7 +978,7 @@
           "type": "IoOperation / Time"
         },
         "throughput_storage_nvme_rand_read_qd1_iops": {
-          "value": "16000 IOPS",
+          "value": "16666.7 IOPS",
           "type": "IoOperation / Time"
         },
         "throughput_storage_nvme_rand_write": {
