@@ -17,6 +17,11 @@ test('reads a checked line as a date and whether the source states the figure, o
   const at = (status, backed, quote) => ({ date: '2026-12-10', status, backed, quote });
   assert.deepEqual(parseChecked('2026-12-10 stated'), at('stated', true, undefined));
   assert.deepEqual(parseChecked('2026-12-10 derived'), at('derived', true, undefined));
+  assert.deepEqual(
+    parseChecked('2026-12-10 in range "single-digit millisecond"'),
+    at('in range', true, 'single-digit millisecond'),
+  );
+  assert.ok(parseChecked('2026-12-10 in range').error, 'an in range line without its range');
   assert.deepEqual(parseChecked('2026-12-10 not stated'), at('not stated', false, undefined));
   assert.deepEqual(parseChecked('unverified'), { unverified: true });
   assert.match(parseChecked('2026-12-10').error, /stated/);

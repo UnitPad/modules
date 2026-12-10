@@ -13,6 +13,6 @@
 
 ## Checks
 
-- [ ] I set the `# checked:` line (`YYYY-MM-DD` and `stated`, `derived` or `not stated`) only of the values I compared with their sources
+- [ ] I set the `# checked:` line (`YYYY-MM-DD` and `stated`, `derived`, `in range` or `not stated`) only of the values I compared with their sources
 - [ ] A name that goes or is renamed is written here, so UnitPad can tell its readers: <!-- old name -> new name -->
 - [ ] A value that changes dimension, or a new unit that may take a name sheets already use, is written here
