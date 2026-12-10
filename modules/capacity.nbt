@@ -3,11 +3,7 @@
 # Import with:  use capacity    then use the capacity_* values and functions
 # title: Capacity
 # checked: unverified
-# description: Peak factor, utilization target, node sizing, queueing (Little's Law, M/M/1, USL) and fan-out tail math
-
-# highlight: peak factor
-@description("Deprecated: use capacity_peak_rate with your own factor, or capacity_peak_factor_from_share. Peak-to-average traffic factor (2-5; rule of thumb with no primary source, replace with your measured peak/avg)")
-let capacity_peak_factor = 3
+# description: Peak rate, node sizing at a chosen utilization, queueing (Little's Law, M/M/1, USL) and fan-out tail math
 
 @description("Peak rate from an average rate and a peak-to-average factor: avg * factor. Use the factor you measured, or capacity_peak_factor_from_share")
 @example("capacity_peak_rate(1_000 request/s, 3)", "The factor 3 is an illustration. Use your own measured peak over average")
@@ -16,11 +12,6 @@ fn capacity_peak_rate<R: Dim>(avg: R / Time, factor: Scalar) -> R / Time = avg *
 @description("Peak-to-average factor from the share of one day's traffic that the busiest window carries: share * 1 day / window (0 < share ≤ 1)")
 @example("capacity_peak_factor_from_share(10 %, 1 hour)", "10% in the busiest hour is an illustration. Use the share from your own traffic")
 fn capacity_peak_factor_from_share(share: Scalar, window: Time) -> Scalar = share * 1 day / window
-
-# highlight: target util
-@url("https://en.wikipedia.org/wiki/M/M/1_queue")
-@description("Deprecated: pass your own utilization to capacity_nodes_with_utilization. Keep steady-state utilization below this (rule of thumb; the source gives the rho/(1-rho) curve, not 0.7)")
-let capacity_target_utilization = 0.7
 
 # highlight: seconds/day
 @url("https://en.wikipedia.org/wiki/Day")
@@ -44,15 +35,9 @@ fn capacity_response_multiplier(rho: Scalar) -> Scalar = 1 / (1 - rho)
 
 @url("https://en.wikipedia.org/wiki/M/M/c_queue")
 @description("Nodes so each runs at or below a given utilization (0 < utilization ≤ 1): ceil(load / (per_node * utilization))")
-@example("capacity_nodes_with_utilization(5000 request/s, 1000 request/s, 0.7)")
+@example("capacity_nodes_with_utilization(5000 request/s, 1000 request/s, 0.7)", "The utilization 0.7 is an illustration. Choose the headroom your latency target needs")
 fn capacity_nodes_with_utilization<D: Dim>(load: D, per_node: D, utilization: Scalar) -> Scalar =
   ceil(load / (per_node * utilization))
-
-@url("https://en.wikipedia.org/wiki/M/M/c_queue")
-@description("Deprecated: use capacity_nodes_with_utilization with your own utilization. Nodes so each runs at or below capacity_target_utilization (the module default)")
-@example("capacity_nodes(5000 request/s, 1000 request/s)")
-fn capacity_nodes<D: Dim>(load: D, per_node: D) -> Scalar =
-  capacity_nodes_with_utilization(load, per_node, capacity_target_utilization)
 
 @url("https://cacm.acm.org/research/the-tail-at-scale/")
 @description("Fraction of fan-out requests that hit at least one slow backend: 1 - (1 - p_slow)^n. 1% slow over 100 backends is 63%")

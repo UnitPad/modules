@@ -53,7 +53,9 @@ A module does not declare whether it depends on the clock. UnitPad finds the lin
 
 - Put `@description("…")` on every `let` and `fn`.
 - Put `@url("…")` on every value that has a source. The link is the source of truth for the figure.
-- A rule of thumb with no primary source may omit `@url`. Its description then says so.
+- A rule of thumb with no public source behind the figure is not a `let`. Write a `fn` of the assumption, as
+  `capacity_peak_rate(avg, factor)` does. The number goes only in an `@example`, and the example's note says that it is an
+  illustration. Why: a sheet then writes its own assumption, and no figure looks sourced when it is not.
 - Say when a number is not documented: `estimate`, `~`, `rule of thumb`, `legacy whitepaper`.
 
 ### Functions
@@ -68,8 +70,8 @@ A module does not declare whether it depends on the clock. UnitPad finds the lin
   Why: the types show the function's dimensions, and Numbat checks them at every call.
 - Add at least one `@example("…")` to every public `fn`. Use values with units. Keep each example inside the limits that the
   description states, such as `0 ≤ rho < 1`.
-- Numbat has no default arguments and no overloading. A variant needs its own name: `capacity_nodes` and
-  `capacity_nodes_with_utilization(load, per_node, utilization)`.
+- Numbat has no default arguments and no overloading. A variant needs its own name: `capacity_peak_rate(avg, factor)` and
+  `capacity_peak_factor_from_share(share, window)`.
 
 ### Usage lines and highlights
 
@@ -83,7 +85,7 @@ A module does not declare whether it depends on the clock. UnitPad finds the lin
 A card shows the description next to the definition, so the two must agree.
 
 - Name a value by its real identifier. Every identifier in the text must exist: a name in the module, a parameter, or a constant
-  from another module. Do not invent a short form. A `target` in the text when the name is `capacity_target_utilization` is a bug.
+  from another module. Do not invent a short form. A `rate` in the text when the parameter is `avg` is a bug.
 - Keep the formula and the units in the text equal to the body.
 - Point `@url` at the model the code uses. Sizing over `c` servers is the utilization law (`M/M/c`), not `M/M/1`.
 - When a body uses another value, name that value in the description. `throughput_storage_nvme_rand_read` names

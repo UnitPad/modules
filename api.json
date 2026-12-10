@@ -28,11 +28,10 @@
     },
     "capacity": {
       "prelude": false,
-      "values": ["capacity_peak_factor", "capacity_seconds_per_day", "capacity_target_utilization"],
+      "values": ["capacity_seconds_per_day"],
       "functions": [
         "capacity_concurrency",
         "capacity_fanout_slow",
-        "capacity_nodes",
         "capacity_nodes_with_utilization",
         "capacity_peak_factor_from_share",
         "capacity_peak_rate",

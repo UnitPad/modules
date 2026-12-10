@@ -137,17 +137,9 @@
     },
     "capacity": {
       "values": {
-        "capacity_peak_factor": {
-          "value": "3",
-          "type": "Scalar"
-        },
         "capacity_seconds_per_day": {
           "value": "86400 s",
           "type": "Time"
-        },
-        "capacity_target_utilization": {
-          "value": "0.7",
-          "type": "Scalar"
         }
       },
       "functions": {
@@ -169,17 +161,6 @@
             {
               "code": "capacity_fanout_slow(0.01, 100)",
               "value": "0.633968",
-              "type": "Scalar"
-            }
-          ]
-        },
-        "capacity_nodes": {
-          "signature": "fn capacity_nodes<D: Dim>(load: D, per_node: D) -> Scalar",
-          "description": "Deprecated: use capacity_nodes_with_utilization with your own utilization. Nodes so each runs at or below capacity_target_utilization (the module default)",
-          "examples": [
-            {
-              "code": "capacity_nodes(5000 request/s, 1000 request/s)",
-              "value": "8",
               "type": "Scalar"
             }
           ]
