@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "numbat": "1.24.0",
   "modules": {
     "availability": {
@@ -908,24 +908,12 @@
           "value": "15",
           "type": "Scalar"
         },
-        "throughput_s3_express_get_requests_default": {
-          "value": "200_000 request/s",
-          "type": "Request / Time"
-        },
-        "throughput_s3_express_get_requests_max": {
+        "throughput_s3_express_requests_max": {
           "value": "2_000_000 request/s",
           "type": "Request / Time"
         },
-        "throughput_s3_express_put_requests_default": {
-          "value": "100_000 request/s",
-          "type": "Request / Time"
-        },
-        "throughput_s3_express_put_requests_max": {
-          "value": "200_000 request/s",
-          "type": "Request / Time"
-        },
         "throughput_s3_get_requests_per_prefix": {
-          "value": "5500 request/s",
+          "value": "11000 request/s",
           "type": "Request / Time"
         },
         "throughput_s3_per_connection": {
@@ -942,35 +930,35 @@
     "throughput::storage": {
       "values": {
         "throughput_storage_hdd_rand_read": {
-          "value": "0.3125 MiB/s",
+          "value": "0.292969 MiB/s",
           "type": "DataRate"
         },
         "throughput_storage_hdd_rand_read_iops": {
-          "value": "80 IOPS",
+          "value": "75 IOPS",
           "type": "IoOperation / Time"
         },
         "throughput_storage_hdd_rand_write": {
-          "value": "0.3125 MiB/s",
+          "value": "0.292969 MiB/s",
           "type": "DataRate"
         },
         "throughput_storage_hdd_rand_write_iops": {
-          "value": "80 IOPS",
+          "value": "75 IOPS",
           "type": "IoOperation / Time"
         },
         "throughput_storage_hdd_seq_read": {
-          "value": "200 MB/s",
+          "value": "285 MB/s",
           "type": "DataRate"
         },
         "throughput_storage_hdd_seq_write": {
-          "value": "200 MB/s",
+          "value": "285 MB/s",
           "type": "DataRate"
         },
         "throughput_storage_interface_pcie4_x4": {
-          "value": "7.88 GB/s",
+          "value": "7.877 GB/s",
           "type": "DataRate"
         },
         "throughput_storage_interface_pcie5_x4": {
-          "value": "15.75 GB/s",
+          "value": "15.754 GB/s",
           "type": "DataRate"
         },
         "throughput_storage_interface_sas3": {
@@ -982,11 +970,11 @@
           "type": "DataRate"
         },
         "throughput_storage_nvme_rand_read": {
-          "value": "3906.25 MiB/s",
+          "value": "9765.63 MiB/s",
           "type": "DataRate"
         },
         "throughput_storage_nvme_rand_read_iops": {
-          "value": "1_000_000 IOPS",
+          "value": "2_500_000 IOPS",
           "type": "IoOperation / Time"
         },
         "throughput_storage_nvme_rand_read_qd1_iops": {
@@ -994,11 +982,11 @@
           "type": "IoOperation / Time"
         },
         "throughput_storage_nvme_rand_write": {
-          "value": "1171.88 MiB/s",
+          "value": "1406.25 MiB/s",
           "type": "DataRate"
         },
         "throughput_storage_nvme_rand_write_iops": {
-          "value": "300_000 IOPS",
+          "value": "360_000 IOPS",
           "type": "IoOperation / Time"
         },
         "throughput_storage_nvme_seq_read": {
@@ -1006,7 +994,7 @@
           "type": "DataRate"
         },
         "throughput_storage_nvme_seq_write": {
-          "value": "12 GB/s",
+          "value": "7.1 GB/s",
           "type": "DataRate"
         },
         "throughput_storage_sata_ssd_rand_read": {

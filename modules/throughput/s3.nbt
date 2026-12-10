@@ -8,20 +8,20 @@
 # source: https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html
 
 # highlight: GET/s per prefix
-# checked: 2026-12-10 not stated "Amazon S3 supports at least 3,500 PUT/COPY/POST/DELETE or 11,000 GET/HEAD requests per second per partitioned prefix"
+# checked: 2026-12-10 stated "Amazon S3 supports at least 3,500 PUT/COPY/POST/DELETE or 11,000 GET/HEAD requests per second per partitioned prefix"
 @url("https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html")
-@description("S3 Standard: GET/HEAD requests per second per prefix (at least)")
-let throughput_s3_get_requests_per_prefix = 5_500 request/s
+@description("S3 Standard: GET/HEAD requests per second per partitioned prefix (at least)")
+let throughput_s3_get_requests_per_prefix = 11_000 request/s
 
 # checked: 2026-12-10 stated "Amazon S3 supports at least 3,500 PUT/COPY/POST/DELETE or 11,000 GET/HEAD requests per second per partitioned prefix"
 @url("https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html")
-@description("S3 Standard: PUT/COPY/POST/DELETE per second per prefix (at least)")
+@description("S3 Standard: PUT/COPY/POST/DELETE requests per second per partitioned prefix (at least)")
 let throughput_s3_put_requests_per_prefix = 3_500 request/s
 
 # highlight: per connection
-# checked: 2026-12-10 not stated "Make one concurrent request for each 85–90 MB/s of desired network throughput."
+# checked: 2026-12-10 in range "Make one concurrent request for each 85–90 MB/s of desired network throughput."
 @url("https://d1.awsstatic.com/whitepapers/AmazonS3BestPractices.pdf")
-@description("S3 Standard: one concurrent request per ~85-90 MB/s of desired throughput (legacy whitepaper; no longer in current docs)")
+@description("S3 Standard: throughput of one concurrent request, an estimate within the 85-90 MB/s per request that the source states (legacy whitepaper, reviewed 2021; the current docs give no figure)")
 let throughput_s3_per_connection = 90 MB/s
 
 # checked: 2026-12-10 stated "To saturate a 10 Gb/s network interface card (NIC), you might use about 15 concurrent requests over separate connections."
@@ -29,24 +29,8 @@ let throughput_s3_per_connection = 90 MB/s
 @description("S3 Standard: ~15 concurrent connections to saturate a 10 Gb/s NIC (legacy whitepaper)")
 let throughput_s3_connections_10gbe = 15
 
-# highlight: Express GET/s
-# checked: 2026-12-10 not stated "Individual directories automatically scale to higher request rates without requiring you to gradually increase traffic or distribute requests across randomized prefixes."
-@url("https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-performance.html")
-@description("S3 Express One Zone: default GET TPS per directory bucket")
-let throughput_s3_express_get_requests_default = 200_000 request/s
-
-# checked: 2026-12-10 not stated "Individual directories automatically scale to higher request rates without requiring you to gradually increase traffic or distribute requests across randomized prefixes."
-@url("https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-optimizing-performance-design-patterns.html")
-@description("S3 Express One Zone: max GET TPS per directory bucket (up to)")
-let throughput_s3_express_get_requests_max = 2_000_000 request/s
-
-# checked: 2026-12-10 not stated "Individual directories automatically scale to higher request rates without requiring you to gradually increase traffic or distribute requests across randomized prefixes."
-@url("https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-performance.html")
-@description("S3 Express One Zone: default PUT TPS per directory bucket")
-let throughput_s3_express_put_requests_default = 100_000 request/s
-
-# checked: 2026-12-10 not stated "Individual directories automatically scale to higher request rates without requiring you to gradually increase traffic or distribute requests across randomized prefixes."
-@url("https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-optimizing-performance-design-patterns.html")
-@description("S3 Express One Zone: max PUT TPS per directory bucket (up to)")
-let throughput_s3_express_put_requests_max = 200_000 request/s
-
+# highlight: Express req/s
+# checked: 2026-12-10 stated "an S3 directory bucket—which can support up to 2 million requests per second"
+@url("https://aws.amazon.com/s3/storage-classes/express-one-zone/")
+@description("S3 Express One Zone: requests per second that one directory bucket can support (up to)")
+let throughput_s3_express_requests_max = 2_000_000 request/s

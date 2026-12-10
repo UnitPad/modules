@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "modules": {
     "availability": {
       "prelude": false,
@@ -263,10 +263,7 @@
       "prelude": false,
       "values": [
         "throughput_s3_connections_10gbe",
-        "throughput_s3_express_get_requests_default",
-        "throughput_s3_express_get_requests_max",
-        "throughput_s3_express_put_requests_default",
-        "throughput_s3_express_put_requests_max",
+        "throughput_s3_express_requests_max",
         "throughput_s3_get_requests_per_prefix",
         "throughput_s3_per_connection",
         "throughput_s3_put_requests_per_prefix"

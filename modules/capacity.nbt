@@ -44,8 +44,8 @@ fn capacity_response_multiplier(rho: Scalar) -> Scalar = 1 / (1 - rho)
 fn capacity_nodes_with_utilization<D: Dim>(load: D, per_node: D, utilization: Scalar) -> Scalar =
   ceil(load / (per_node * utilization))
 
-# checked: unverified
-@url("https://cacm.acm.org/research/the-tail-at-scale/")
+# checked: 2026-12-10 stated "If a user request must collect responses from 100 such servers in parallel, then 63% of user requests will take more than one second"
+@url("https://www.barroso.org/publications/TheTailAtScale.pdf")
 @description("Fraction of fan-out requests that hit at least one slow backend: 1 - (1 - p_slow)^n. 1% slow over 100 backends is 63%")
 @example("capacity_fanout_slow(0.01, 100)")
 fn capacity_fanout_slow(p_slow: Scalar, n: Scalar) -> Scalar = 1 - (1 - p_slow)^n

@@ -8,26 +8,26 @@
 
 # --- HDD (7,200 RPM) ---
 # highlight: HDD seq
-# checked: 2026-12-10 not stated "As of 2010, a typical 7,200-rpm desktop HDD has a sustained “disk-to-buffer” data transfer rate up to 1,030 Mbit/s."
-@url("https://en.wikipedia.org/wiki/Hard_disk_drive")
-@description("HDD sequential read (~100-200 MB/s)")
-let throughput_storage_hdd_seq_read = 200 MB/s
+# checked: 2026-12-10 stated "Spindle Speed (RPM) … 7,200 RPM … Max. Sustained Transfer Rate OD (MB/s,MiB/s) … 285 MB/s/272 MiB/s"
+@url("https://www.seagate.com/content/dam/seagate/assets/support/internal-hard-drive/enterprise-hard-drives/exos/exos-ds2046.1-2512-en_us_V2_en_IN.pdf")
+@description("HDD sequential read, 7,200 rpm enterprise drive at its outer tracks (Seagate Exos 32 TB: max sustained 285 MB/s; the inner tracks are slower)")
+let throughput_storage_hdd_seq_read = 285 MB/s
 
-# checked: 2026-12-10 not stated "As of 2010, a typical 7,200-rpm desktop HDD has a sustained “disk-to-buffer” data transfer rate up to 1,030 Mbit/s."
-@url("https://en.wikipedia.org/wiki/Hard_disk_drive")
-@description("HDD sequential write (~100-200 MB/s)")
-let throughput_storage_hdd_seq_write = 200 MB/s
+# checked: 2026-12-10 stated "Spindle Speed (RPM) … 7,200 RPM … Max. Sustained Transfer Rate OD (MB/s,MiB/s) … 285 MB/s/272 MiB/s"
+@url("https://www.seagate.com/content/dam/seagate/assets/support/internal-hard-drive/enterprise-hard-drives/exos/exos-ds2046.1-2512-en_us_V2_en_IN.pdf")
+@description("HDD sequential write, 7,200 rpm enterprise drive at its outer tracks (Seagate Exos 32 TB: one max sustained rate, 285 MB/s, for reads and writes)")
+let throughput_storage_hdd_seq_write = 285 MB/s
 
 # highlight: HDD 4K read
-# checked: 2026-12-10 not stated "SATA 7200 … 4 KB … random … 73 – 79"
+# checked: 2026-12-10 in range "SATA … 7200 … 4 KB … random … 73 – 79"
 @url("https://en.wikipedia.org/wiki/IOPS")
-@description("HDD random 4 KB read IOPS (Wikipedia: 73-79 for 7,200 RPM SATA; 10k RPM is ~140-150)")
-let throughput_storage_hdd_rand_read_iops = 80 IOPS
+@description("HDD random 4 KB read IOPS, 7,200 rpm SATA: an estimate within the 73-79 IOPS that the source gives for 4 KB random I/O")
+let throughput_storage_hdd_rand_read_iops = 75 IOPS
 
-# checked: 2026-12-10 not stated "While traditional HDDs have about the same IOPS for read and write operations"
+# checked: 2026-12-10 in range "SATA … 7200 … 4 KB … random … 73 – 79"
 @url("https://en.wikipedia.org/wiki/IOPS")
-@description("HDD random 4 KB write IOPS (7,200 RPM; same mechanics as reads)")
-let throughput_storage_hdd_rand_write_iops = 80 IOPS
+@description("HDD random 4 KB write IOPS, 7,200 rpm SATA: an estimate within the 73-79 IOPS that the source gives for 4 KB random I/O, which it says is about the same for reads and writes")
+let throughput_storage_hdd_rand_write_iops = 75 IOPS
 
 # checked: 2026-12-10 derived "IOPS × (transfer size in bytes) = (bytes per second)"
 @url("https://en.wikipedia.org/wiki/IOPS")
@@ -41,14 +41,14 @@ let throughput_storage_hdd_rand_write = throughput_storage_hdd_rand_write_iops *
 
 # --- SATA SSD ---
 # highlight: SATA seq
-# checked: 2026-12-10 not stated "As of mid-2026, Consumer SSDs can offer transfer rates between 500 MB/s (SATA Gen3) to 15000 MB/s (PCIe NVMe Gen5), depending on the model."
-@url("https://en.wikipedia.org/wiki/Solid-state_drive")
-@description("SATA SSD sequential read (~550 MB/s)")
+# checked: 2026-12-10 stated "Samsung SSD 850 PRO … 550 MB/s sequential read, 520 MB/s sequential write on 256 GB and larger models"
+@url("https://en.wikipedia.org/wiki/IOPS")
+@description("SATA SSD sequential read (Samsung SSD 850 PRO: 550 MB/s, near the SATA III link's 600 MB/s)")
 let throughput_storage_sata_ssd_seq_read = 550 MB/s
 
-# checked: 2026-12-10 not stated "As of mid-2026, Consumer SSDs can offer transfer rates between 500 MB/s (SATA Gen3) to 15000 MB/s (PCIe NVMe Gen5), depending on the model."
-@url("https://en.wikipedia.org/wiki/Solid-state_drive")
-@description("SATA SSD sequential write (~520 MB/s)")
+# checked: 2026-12-10 stated "Samsung SSD 850 PRO … 550 MB/s sequential read, 520 MB/s sequential write on 256 GB and larger models"
+@url("https://en.wikipedia.org/wiki/IOPS")
+@description("SATA SSD sequential write (Samsung SSD 850 PRO, 256 GB and larger: 520 MB/s)")
 let throughput_storage_sata_ssd_seq_write = 520 MB/s
 
 # highlight: SATA 4K read
@@ -76,29 +76,29 @@ let throughput_storage_sata_ssd_rand_write = throughput_storage_sata_ssd_rand_wr
 # highlight: NVMe seq
 # checked: 2026-12-10 stated "Experience up to 14,000 MB/s read speed."
 @url("https://semiconductor.samsung.com/ssd/enterprise-ssd/pm1743/")
-@description("NVMe SSD sequential read (~14 GB/s, PCIe 5.0 x4; Samsung PM1743: up to 14,000 MB/s)")
+@description("NVMe SSD sequential read, PCIe 5.0 x4 enterprise (Samsung PM1743: up to 14,000 MB/s)")
 let throughput_storage_nvme_seq_read = 14 GB/s
 
-# checked: 2026-12-10 not stated "Sequential write speed … 15.200 GB/s"
-@url("https://en.wikipedia.org/wiki/Solid-state_drive")
-@description("NVMe SSD sequential write (~12 GB/s on fast consumer Gen5; many enterprise Gen5 drives list ~6-10 GB/s)")
-let throughput_storage_nvme_seq_write = 12 GB/s
+# checked: 2026-12-10 stated "Sequential write speeds of up to 7,100 MB/s"
+@url("https://download.semiconductor.samsung.com/resources/white-paper/PM1743_White_Paper_240510_10139503062424.pdf")
+@description("NVMe SSD sequential write, PCIe 5.0 x4 enterprise (Samsung PM1743: up to 7,100 MB/s; smaller capacities list less)")
+let throughput_storage_nvme_seq_write = 7.1 GB/s
 
 # highlight: NVMe 4K read
-# checked: 2026-12-10 not stated "Samsung SSD 960 PRO … Up to 440,000 read IOPS"
-@url("https://en.wikipedia.org/wiki/IOPS")
-@description("NVMe SSD random 4 KB read IOPS at high queue depth (~1M Gen4, 2M+ Gen5 enterprise; see _qd1 for a single thread)")
-let throughput_storage_nvme_rand_read_iops = 1_000_000 IOPS
+# checked: 2026-12-10 stated "random read speeds of up to 2,500K input/output operations per second (IOPS)"
+@url("https://download.semiconductor.samsung.com/resources/white-paper/PM1743_White_Paper_240510_10139503062424.pdf")
+@description("NVMe SSD random 4 KB read IOPS at high queue depth, PCIe 5.0 x4 enterprise (Samsung PM1743: up to 2,500K); see throughput_storage_nvme_rand_read_qd1_iops for a single thread")
+let throughput_storage_nvme_rand_read_iops = 2_500_000 IOPS
 
-# checked: 2026-12-10 not stated "Samsung SSD 960 PRO … Up to 360,000 write IOPS"
-@url("https://en.wikipedia.org/wiki/IOPS")
-@description("NVMe SSD random 4 KB write IOPS, sustained (~200k-400k steady state; ~1M only in burst / fresh-out-of-box)")
-let throughput_storage_nvme_rand_write_iops = 300_000 IOPS
+# checked: 2026-12-10 stated "random write speeds of up to 360K IOPS"
+@url("https://download.semiconductor.samsung.com/resources/white-paper/PM1743_White_Paper_240510_10139503062424.pdf")
+@description("NVMe SSD random 4 KB write IOPS, PCIe 5.0 x4 enterprise (Samsung PM1743: up to 360K; smaller capacities list less)")
+let throughput_storage_nvme_rand_write_iops = 360_000 IOPS
 
 # highlight: NVMe QD1
-# checked: 2026-12-10 not stated "a modern NVMe SSD handles a random 4K read in roughly 20–70 µs"
+# checked: 2026-12-10 in range "a modern NVMe SSD handles a random 4K read in roughly 20–70 µs"
 @url("https://simplyblock.io/glossary/nvme-latency/")
-@description("NVMe random 4 KB read IOPS at queue depth 1 (~1 / 60 us latency, 10k-50k; what one synchronous thread sees)")
+@description("NVMe random 4 KB read IOPS at queue depth 1, what one synchronous thread sees: an estimate, 1 / 62.5 us, within the 20-70 us per 4K read that the source states (about 14k-50k IOPS)")
 let throughput_storage_nvme_rand_read_qd1_iops = 16_000 IOPS
 
 # checked: 2026-12-10 derived "IOPS × (transfer size in bytes) = (bytes per second)"
@@ -130,12 +130,12 @@ let throughput_storage_interface_sata3 = 600 MB/s
 @description("SAS-3 link rate (~1.2 GB/s, 12 Gbit/s)")
 let throughput_storage_interface_sas3 = 1.2 GB/s
 
-# checked: 2026-12-10 not stated "4.0 … 16 GT/s … x4 … 7.877"
+# checked: 2026-12-10 stated "4.0 … 16 GT/s … x4 … 7.877"
 @url("https://en.wikipedia.org/wiki/PCI_Express")
-@description("PCIe 4.0 x4 link (a Gen4 NVMe SSD, ~7.88 GB/s)")
-let throughput_storage_interface_pcie4_x4 = 7.88 GB/s
+@description("PCIe 4.0 x4 link, each direction (a Gen4 NVMe SSD, 7.877 GB/s)")
+let throughput_storage_interface_pcie4_x4 = 7.877 GB/s
 
-# checked: 2026-12-10 not stated "5.0 … 32 GT/s … x4 … 15.754"
+# checked: 2026-12-10 stated "5.0 … 32 GT/s … x4 … 15.754"
 @url("https://en.wikipedia.org/wiki/PCI_Express")
-@description("PCIe 5.0 x4 link (a Gen5 NVMe SSD, ~15.75 GB/s)")
-let throughput_storage_interface_pcie5_x4 = 15.75 GB/s
+@description("PCIe 5.0 x4 link, each direction (a Gen5 NVMe SSD, 15.754 GB/s)")
+let throughput_storage_interface_pcie5_x4 = 15.754 GB/s
