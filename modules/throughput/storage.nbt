@@ -8,134 +8,134 @@
 
 # --- HDD (7,200 RPM) ---
 # highlight: HDD seq
-# checked: unverified
+# checked: 2026-12-10 not stated "As of 2010, a typical 7,200-rpm desktop HDD has a sustained “disk-to-buffer” data transfer rate up to 1,030 Mbit/s."
 @url("https://en.wikipedia.org/wiki/Hard_disk_drive")
 @description("HDD sequential read (~100-200 MB/s)")
 let throughput_storage_hdd_seq_read = 200 MB/s
 
-# checked: unverified
+# checked: 2026-12-10 not stated "As of 2010, a typical 7,200-rpm desktop HDD has a sustained “disk-to-buffer” data transfer rate up to 1,030 Mbit/s."
 @url("https://en.wikipedia.org/wiki/Hard_disk_drive")
 @description("HDD sequential write (~100-200 MB/s)")
 let throughput_storage_hdd_seq_write = 200 MB/s
 
 # highlight: HDD 4K read
-# checked: unverified
+# checked: 2026-12-10 not stated "SATA 7200 … 4 KB … random … 73 – 79"
 @url("https://en.wikipedia.org/wiki/IOPS")
 @description("HDD random 4 KB read IOPS (Wikipedia: 73-79 for 7,200 RPM SATA; 10k RPM is ~140-150)")
 let throughput_storage_hdd_rand_read_iops = 80 IOPS
 
-# checked: unverified
+# checked: 2026-12-10 not stated "While traditional HDDs have about the same IOPS for read and write operations"
 @url("https://en.wikipedia.org/wiki/IOPS")
 @description("HDD random 4 KB write IOPS (7,200 RPM; same mechanics as reads)")
 let throughput_storage_hdd_rand_write_iops = 80 IOPS
 
-# checked: unverified
+# checked: 2026-12-10 derived "IOPS × (transfer size in bytes) = (bytes per second)"
 @url("https://en.wikipedia.org/wiki/IOPS")
 @description("HDD random 4 KB read throughput (throughput_storage_hdd_rand_read_iops × 4 KB)")
 let throughput_storage_hdd_rand_read = throughput_storage_hdd_rand_read_iops * 4 KiB/io -> MiB/s
 
-# checked: unverified
+# checked: 2026-12-10 derived "IOPS × (transfer size in bytes) = (bytes per second)"
 @url("https://en.wikipedia.org/wiki/IOPS")
 @description("HDD random 4 KB write throughput (throughput_storage_hdd_rand_write_iops × 4 KB)")
 let throughput_storage_hdd_rand_write = throughput_storage_hdd_rand_write_iops * 4 KiB/io -> MiB/s
 
 # --- SATA SSD ---
 # highlight: SATA seq
-# checked: unverified
+# checked: 2026-12-10 not stated "As of mid-2026, Consumer SSDs can offer transfer rates between 500 MB/s (SATA Gen3) to 15000 MB/s (PCIe NVMe Gen5), depending on the model."
 @url("https://en.wikipedia.org/wiki/Solid-state_drive")
 @description("SATA SSD sequential read (~550 MB/s)")
 let throughput_storage_sata_ssd_seq_read = 550 MB/s
 
-# checked: unverified
+# checked: 2026-12-10 not stated "As of mid-2026, Consumer SSDs can offer transfer rates between 500 MB/s (SATA Gen3) to 15000 MB/s (PCIe NVMe Gen5), depending on the model."
 @url("https://en.wikipedia.org/wiki/Solid-state_drive")
 @description("SATA SSD sequential write (~520 MB/s)")
 let throughput_storage_sata_ssd_seq_write = 520 MB/s
 
 # highlight: SATA 4K read
-# checked: unverified
+# checked: 2026-12-10 stated "Samsung SSD 850 PRO … Up to 100,000 read IOPS … 4 KB aligned random I/O at QD32"
 @url("https://en.wikipedia.org/wiki/IOPS")
 @description("SATA SSD random 4 KB read IOPS (~100k)")
 let throughput_storage_sata_ssd_rand_read_iops = 100_000 IOPS
 
-# checked: unverified
+# checked: 2026-12-10 stated "Samsung SSD 850 PRO … Up to 90,000 write IOPS … 4 KB aligned random I/O at QD32"
 @url("https://en.wikipedia.org/wiki/IOPS")
 @description("SATA SSD random 4 KB write IOPS (~90k)")
 let throughput_storage_sata_ssd_rand_write_iops = 90_000 IOPS
 
-# checked: unverified
+# checked: 2026-12-10 derived "IOPS × (transfer size in bytes) = (bytes per second)"
 @url("https://en.wikipedia.org/wiki/IOPS")
 @description("SATA SSD random 4 KB read throughput (throughput_storage_sata_ssd_rand_read_iops × 4 KB)")
 let throughput_storage_sata_ssd_rand_read = throughput_storage_sata_ssd_rand_read_iops * 4 KiB/io -> MiB/s
 
-# checked: unverified
+# checked: 2026-12-10 derived "IOPS × (transfer size in bytes) = (bytes per second)"
 @url("https://en.wikipedia.org/wiki/IOPS")
 @description("SATA SSD random 4 KB write throughput (throughput_storage_sata_ssd_rand_write_iops × 4 KB)")
 let throughput_storage_sata_ssd_rand_write = throughput_storage_sata_ssd_rand_write_iops * 4 KiB/io -> MiB/s
 
 # --- NVMe SSD (PCIe 5.0 x4) ---
 # highlight: NVMe seq
-# checked: unverified
+# checked: 2026-12-10 stated "Experience up to 14,000 MB/s read speed."
 @url("https://semiconductor.samsung.com/ssd/enterprise-ssd/pm1743/")
 @description("NVMe SSD sequential read (~14 GB/s, PCIe 5.0 x4; Samsung PM1743: up to 14,000 MB/s)")
 let throughput_storage_nvme_seq_read = 14 GB/s
 
-# checked: unverified
+# checked: 2026-12-10 not stated "Sequential write speed … 15.200 GB/s"
 @url("https://en.wikipedia.org/wiki/Solid-state_drive")
 @description("NVMe SSD sequential write (~12 GB/s on fast consumer Gen5; many enterprise Gen5 drives list ~6-10 GB/s)")
 let throughput_storage_nvme_seq_write = 12 GB/s
 
 # highlight: NVMe 4K read
-# checked: unverified
+# checked: 2026-12-10 not stated "Samsung SSD 960 PRO … Up to 440,000 read IOPS"
 @url("https://en.wikipedia.org/wiki/IOPS")
 @description("NVMe SSD random 4 KB read IOPS at high queue depth (~1M Gen4, 2M+ Gen5 enterprise; see _qd1 for a single thread)")
 let throughput_storage_nvme_rand_read_iops = 1_000_000 IOPS
 
-# checked: unverified
+# checked: 2026-12-10 not stated "Samsung SSD 960 PRO … Up to 360,000 write IOPS"
 @url("https://en.wikipedia.org/wiki/IOPS")
 @description("NVMe SSD random 4 KB write IOPS, sustained (~200k-400k steady state; ~1M only in burst / fresh-out-of-box)")
 let throughput_storage_nvme_rand_write_iops = 300_000 IOPS
 
 # highlight: NVMe QD1
-# checked: unverified
+# checked: 2026-12-10 not stated "a modern NVMe SSD handles a random 4K read in roughly 20–70 µs"
 @url("https://simplyblock.io/glossary/nvme-latency/")
 @description("NVMe random 4 KB read IOPS at queue depth 1 (~1 / 60 us latency, 10k-50k; what one synchronous thread sees)")
 let throughput_storage_nvme_rand_read_qd1_iops = 16_000 IOPS
 
-# checked: unverified
+# checked: 2026-12-10 derived "IOPS × (transfer size in bytes) = (bytes per second)"
 @url("https://en.wikipedia.org/wiki/IOPS")
 @description("NVMe SSD random 4 KB read throughput (throughput_storage_nvme_rand_read_iops × 4 KB)")
 let throughput_storage_nvme_rand_read = throughput_storage_nvme_rand_read_iops * 4 KiB/io -> MiB/s
 
-# checked: unverified
+# checked: 2026-12-10 derived "IOPS × (transfer size in bytes) = (bytes per second)"
 @url("https://en.wikipedia.org/wiki/IOPS")
 @description("NVMe SSD random 4 KB write throughput (throughput_storage_nvme_rand_write_iops × 4 KB)")
 let throughput_storage_nvme_rand_write = throughput_storage_nvme_rand_write_iops * 4 KiB/io -> MiB/s
 
 # --- Tape ---
 # highlight: tape
-# checked: unverified
+# checked: 2026-12-10 stated "Max speed MB/s (uncompressed) … LTO-9 … 400"
 @url("https://en.wikipedia.org/wiki/Linear_Tape-Open")
 @description("LTO-9 tape sequential (~400 MB/s)")
 let throughput_storage_tape_seq = 400 MB/s
 
 # --- Link rates ---
 # highlight: SATA III
-# checked: unverified
+# checked: 2026-12-10 stated "SATA revision 3.0 (6 Gbit/s, 600 MB/s, Serial ATA-600)"
 @url("https://en.wikipedia.org/wiki/Serial_ATA")
 @description("SATA III link rate (~600 MB/s, 6 Gbit/s)")
 let throughput_storage_interface_sata3 = 600 MB/s
 
-# checked: unverified
+# checked: 2026-12-10 derived "SAS-3: 12.0 Gbit/s … 8b/10b data encoding (3, 6, and 12 Gbit/s)"
 @url("https://en.wikipedia.org/wiki/Serial_Attached_SCSI")
 @description("SAS-3 link rate (~1.2 GB/s, 12 Gbit/s)")
 let throughput_storage_interface_sas3 = 1.2 GB/s
 
-# checked: unverified
+# checked: 2026-12-10 not stated "4.0 … 16 GT/s … x4 … 7.877"
 @url("https://en.wikipedia.org/wiki/PCI_Express")
 @description("PCIe 4.0 x4 link (a Gen4 NVMe SSD, ~7.88 GB/s)")
 let throughput_storage_interface_pcie4_x4 = 7.88 GB/s
 
-# checked: unverified
+# checked: 2026-12-10 not stated "5.0 … 32 GT/s … x4 … 15.754"
 @url("https://en.wikipedia.org/wiki/PCI_Express")
 @description("PCIe 5.0 x4 link (a Gen5 NVMe SSD, ~15.75 GB/s)")
 let throughput_storage_interface_pcie5_x4 = 15.75 GB/s

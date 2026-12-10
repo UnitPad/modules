@@ -8,13 +8,13 @@
 # vendor: aws
 
 # highlight: Lambda concurrency
-# checked: unverified
+# checked: 2026-12-10 stated "Concurrent executions … 1,000 … Tens of thousands"
 @url("https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html")
 @description("Lambda default concurrent executions per region (adjustable to tens of thousands); in requests, so it compares with capacity_concurrency")
 let count_lambda_concurrency = 1_000 request
 
 # highlight: parts per object
-# checked: unverified
+# checked: 2026-12-10 stated "Maximum number of parts per upload 10,000"
 @url("https://docs.aws.amazon.com/AmazonS3/latest/userguide/qfacts.html")
 @description("S3 maximum parts per multipart upload")
 let count_s3_parts_max = 10_000
