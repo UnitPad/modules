@@ -41,26 +41,26 @@ let throughput_storage_hdd_rand_write = throughput_storage_hdd_rand_write_iops *
 
 # --- SATA SSD ---
 # highlight: SATA seq
-# checked: 2026-12-10 stated "Samsung SSD 850 PRO … 550 MB/s sequential read, 520 MB/s sequential write on 256 GB and larger models"
-@url("https://en.wikipedia.org/wiki/IOPS")
-@description("SATA SSD sequential read (Samsung SSD 850 PRO: 550 MB/s, near the SATA III link's 600 MB/s)")
-let throughput_storage_sata_ssd_seq_read = 550 MB/s
+# checked: 2026-12-10 stated "Samsung SSD 870 EVO … Performance (Up to.) … Sequential Read … 560 MB/s"
+@url("https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_EVO_Data_Sheet_Rev1.1_230509_10129500053000.pdf")
+@description("SATA SSD sequential read (Samsung SSD 870 EVO: up to 560 MB/s, near the SATA III link's 600 MB/s)")
+let throughput_storage_sata_ssd_seq_read = 560 MB/s
 
-# checked: 2026-12-10 stated "Samsung SSD 850 PRO … 550 MB/s sequential read, 520 MB/s sequential write on 256 GB and larger models"
-@url("https://en.wikipedia.org/wiki/IOPS")
-@description("SATA SSD sequential write (Samsung SSD 850 PRO, 256 GB and larger: 520 MB/s)")
-let throughput_storage_sata_ssd_seq_write = 520 MB/s
+# checked: 2026-12-10 stated "Sequential Write … 530 MB/s … Sequential Write performance measurements are based on Intelligent TurboWrite technology"
+@url("https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_EVO_Data_Sheet_Rev1.1_230509_10129500053000.pdf")
+@description("SATA SSD sequential write (Samsung SSD 870 EVO: up to 530 MB/s into its TurboWrite cache, 300 to 530 MB/s after it fills)")
+let throughput_storage_sata_ssd_seq_write = 530 MB/s
 
 # highlight: SATA 4K read
-# checked: 2026-12-10 stated "Samsung SSD 850 PRO … Up to 100,000 read IOPS … 4 KB aligned random I/O at QD32"
-@url("https://en.wikipedia.org/wiki/IOPS")
-@description("SATA SSD random 4 KB read IOPS (~100k)")
-let throughput_storage_sata_ssd_rand_read_iops = 100_000 IOPS
+# checked: 2026-12-10 stated "4KB Ran. Read (QD32) … 98,000 IOPS"
+@url("https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_EVO_Data_Sheet_Rev1.1_230509_10129500053000.pdf")
+@description("SATA SSD random 4 KB read IOPS at queue depth 32 (Samsung SSD 870 EVO: up to 98,000)")
+let throughput_storage_sata_ssd_rand_read_iops = 98_000 IOPS
 
-# checked: 2026-12-10 stated "Samsung SSD 850 PRO … Up to 90,000 write IOPS … 4 KB aligned random I/O at QD32"
-@url("https://en.wikipedia.org/wiki/IOPS")
-@description("SATA SSD random 4 KB write IOPS (~90k)")
-let throughput_storage_sata_ssd_rand_write_iops = 90_000 IOPS
+# checked: 2026-12-10 stated "4KB Ran. Write (QD32) … 88,000 IOPS"
+@url("https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_EVO_Data_Sheet_Rev1.1_230509_10129500053000.pdf")
+@description("SATA SSD random 4 KB write IOPS at queue depth 32 (Samsung SSD 870 EVO: up to 88,000)")
+let throughput_storage_sata_ssd_rand_write_iops = 88_000 IOPS
 
 # checked: 2026-12-10 derived "IOPS × (transfer size in bytes) = (bytes per second)"
 @url("https://en.wikipedia.org/wiki/IOPS")

@@ -998,27 +998,27 @@
           "type": "DataRate"
         },
         "throughput_storage_sata_ssd_rand_read": {
-          "value": "390.625 MiB/s",
+          "value": "382.813 MiB/s",
           "type": "DataRate"
         },
         "throughput_storage_sata_ssd_rand_read_iops": {
-          "value": "100_000 IOPS",
+          "value": "98000 IOPS",
           "type": "IoOperation / Time"
         },
         "throughput_storage_sata_ssd_rand_write": {
-          "value": "351.563 MiB/s",
+          "value": "343.75 MiB/s",
           "type": "DataRate"
         },
         "throughput_storage_sata_ssd_rand_write_iops": {
-          "value": "90000 IOPS",
+          "value": "88000 IOPS",
           "type": "IoOperation / Time"
         },
         "throughput_storage_sata_ssd_seq_read": {
-          "value": "550 MB/s",
+          "value": "560 MB/s",
           "type": "DataRate"
         },
         "throughput_storage_sata_ssd_seq_write": {
-          "value": "520 MB/s",
+          "value": "530 MB/s",
           "type": "DataRate"
         },
         "throughput_storage_tape_seq": {
