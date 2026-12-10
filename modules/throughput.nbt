@@ -7,83 +7,83 @@
 # source: https://en.wikipedia.org/wiki/List_of_interface_bit_rates
 
 # --- CPU caches (per core, measured; varies ~2x by microarchitecture) ---
-# checked: unverified
+# checked: 2026-12-10 not stated
 @url("https://en.wikipedia.org/wiki/CPU_cache")
 @description("L1 cache bandwidth per core (~1 TB/s; estimate: 2 x 64 B loads/cycle at ~5 GHz is 640 GB/s, more with AVX-512)")
 let throughput_l1 = 1 TB/s
 
-# checked: unverified
+# checked: 2026-12-10 not stated
 @url("https://en.wikipedia.org/wiki/CPU_cache")
 @description("L2 cache bandwidth per core (~200-500 GB/s; estimate: 64 B/cycle at ~5 GHz)")
 let throughput_l2 = 300 GB/s
 
-# checked: unverified
+# checked: 2026-12-10 not stated
 @url("https://en.wikipedia.org/wiki/CPU_cache")
 @description("L3 cache bandwidth seen by one core (~100-200 GB/s; whole-chip aggregate is much higher)")
 let throughput_l3 = 150 GB/s
 
 # --- DRAM: per channel, per core, per socket differ by ~10x ---
 # highlight: DRAM/socket
-# checked: unverified
+# checked: 2026-12-10 not stated "All processors in the series have support for up to 12 DDR5-6400 memory channels"
 @url("https://www.amd.com/content/dam/amd/en/documents/epyc-business-docs/datasheets/amd-epyc-9005-series-processor-datasheet.pdf")
 @description("DRAM bandwidth per server socket, peak (12 x DDR5-6000 channels = 576 GB/s on AMD EPYC 9005)")
 let throughput_dram_socket = 576 GB/s
 
-# checked: unverified
+# checked: 2026-12-10 derived "DDR5-4800 (PC5-38400) … 64 GB/s assumes 8000 MT/s, each with 64 bits of bus width, then divided by 8 to convert from bits to bytes."
 @url("https://en.wikipedia.org/wiki/DDR5_SDRAM")
 @description("DRAM bandwidth per DDR5-4800 channel/DIMM (4.8 GT/s x 8 B = 38.4 GB/s; DDR5-6400 is 51.2 GB/s)")
 let throughput_dram_channel = 38.4 GB/s
 
-# checked: unverified
+# checked: 2026-12-10 not stated
 @url("https://www.cs.virginia.edu/stream/")
 @description("DRAM bandwidth one core can pull (~10-30 GB/s; estimate, measure with STREAM)")
 let throughput_dram_core = 20 GB/s
 
-# checked: unverified
+# checked: 2026-12-10 derived "DDR5-4800 (PC5-38400) … 64 GB/s assumes 8000 MT/s, each with 64 bits of bus width, then divided by 8 to convert from bits to bytes."
 @url("https://en.wikipedia.org/wiki/DDR5_SDRAM")
 @description("Alias of throughput_dram_channel; prefer the explicit _core / _channel / _socket values")
 let throughput_dram = throughput_dram_channel
 
 # --- PCIe (x16, per direction) ---
-# checked: unverified
+# checked: 2026-12-10 not stated "3.0 | 2010 | 128b/130b | 8 GT/s | 0.985 | 1.969 | 3.938 | 7.877 | 15.754"
 @url("https://en.wikipedia.org/wiki/PCI_Express")
 @description("PCIe 3.0 x16 interconnect (15.75 GB/s per direction)")
 let throughput_pcie3_x16 = 15.75 GB/s
 
-# checked: unverified
+# checked: 2026-12-10 stated "doubles the bandwidth provided by PCI Express 3.0 to 31.5 GB/s in each direction for a 16-lane configuration"
 @url("https://en.wikipedia.org/wiki/PCI_Express")
 @description("PCIe 4.0 x16 interconnect (31.5 GB/s per direction)")
 let throughput_pcie4_x16 = 31.5 GB/s
 
 # highlight: PCIe 5
-# checked: unverified
+# checked: 2026-12-10 stated "Bandwidth was expected to increase to 32 GT/s, yielding 63 GB/s in each direction in a 16-lane configuration."
 @url("https://en.wikipedia.org/wiki/PCI_Express")
 @description("PCIe 5.0 x16 interconnect (63 GB/s per direction)")
 let throughput_pcie5_x16 = 63 GB/s
 
 # --- Ethernet line rates (TCP goodput is ~90-95% of these) ---
-# checked: unverified
+# checked: 2026-12-10 stated "Gigabit Ethernet (1000BASE-X) | 1 Gbit/s | 125 MB/s"
 @url("https://en.wikipedia.org/wiki/List_of_interface_bit_rates")
 @description("1 Gigabit Ethernet (125 MB/s)")
 let throughput_lan_1gbe = 125 MB/s
 
-# checked: unverified
+# checked: 2026-12-10 stated "10 Gigabit Ethernet (10GBASE-X) | 10 Gbit/s | 1.25 GB/s"
 @url("https://en.wikipedia.org/wiki/List_of_interface_bit_rates")
 @description("10 Gigabit Ethernet")
 let throughput_lan_10gbe = 1.25 GB/s
 
-# checked: unverified
+# checked: 2026-12-10 stated "25 Gigabit Ethernet (25GBASE-X) | 25 Gbit/s | 3.125 GB/s"
 @url("https://en.wikipedia.org/wiki/List_of_interface_bit_rates")
 @description("25 Gigabit Ethernet (a common cloud server NIC)")
 let throughput_lan_25gbe = 3.125 GB/s
 
 # highlight: 100 GbE
-# checked: unverified
+# checked: 2026-12-10 stated "100 Gigabit Ethernet (100GBASE-X) 10×/4× | 100 Gbit/s | 12.5 GB/s"
 @url("https://en.wikipedia.org/wiki/List_of_interface_bit_rates")
 @description("100 Gigabit Ethernet")
 let throughput_lan_100gbe = 12.5 GB/s
 
-# checked: unverified
+# checked: 2026-12-10 stated "400 Gigabit Ethernet (400GBASE-X) | 400 Gbit/s | 50 GB/s"
 @url("https://en.wikipedia.org/wiki/List_of_interface_bit_rates")
 @description("400 Gigabit Ethernet (datacenter spine / AI cluster links)")
 let throughput_lan_400gbe = 50 GB/s
