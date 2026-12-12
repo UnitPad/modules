@@ -14,17 +14,23 @@
 @example("availability_nines(4)")
 fn availability_nines(n: Scalar) -> Scalar = 1 - 10^(-n)
 
+# checked: 2026-12-11 derived "the SLO is a target percentage and the error budget is 100% minus the SLO."
+@url("https://sre.google/workbook/implementing-slos/")
+@description("Error budget as time, for an SLO measured over time: the downtime it allows over its period, (1 - slo) * period. Pass slo from 0 to 1, as 0.999 or 99.9%, not 99.9. 99.9% over 30 days is ~43 min; a negative budget means the % was left off")
+@example("availability_budget(99.9%, 30 days) -> min")
+fn availability_budget(slo: Scalar, period: Time) -> Time = (1 - slo) * period
+
 # checked: 2026-12-10 derived "The following table shows the downtime that will be allowed for a particular percentage of availability … 99.9% | 9 hours … 99.99% | 53 minutes … 99.999% | 5.3 minutes"
 @url("https://en.wikipedia.org/wiki/High_availability")
 @description("Downtime per year at availability fraction a (0 ≤ a ≤ 1; pass 0.999 or 99.9%, not 99.9). 99.9% is ~8.8 h, 99.99% is ~53 min, 99.999% is ~5.3 min")
 @example("availability_downtime_year(0.999)")
-fn availability_downtime_year(a: Scalar) -> Time = (1 - a) * 1 year
+fn availability_downtime_year(a: Scalar) -> Time = availability_budget(a, 1 year)
 
 # checked: 2026-12-10 derived "Availability % | Downtime per year | Downtime per month … 99.9% | 9 hours | 44 minutes … 99.99% | 53 minutes | 4.4 minutes"
 @url("https://en.wikipedia.org/wiki/High_availability")
 @description("Average downtime per month at availability fraction a (0 ≤ a ≤ 1; pass 0.999 or 99.9%, not 99.9), using Numbat's average month unit. 99.9% is ~44 min, 99.99% is ~4.4 min")
 @example("availability_downtime_month(0.999)")
-fn availability_downtime_month(a: Scalar) -> Time = (1 - a) * 1 month
+fn availability_downtime_month(a: Scalar) -> Time = availability_budget(a, 1 month)
 
 # checked: 2026-12-10 stated "Where such hard dependencies occur, the invoking system’s availability is the product of the dependent systems’ availabilities."
 @url("https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/availability.html")

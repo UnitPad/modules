@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.3.1",
   "numbat": "1.24.0",
   "modules": {
     "availability": {
@@ -34,6 +34,17 @@
         }
       },
       "functions": {
+        "availability_budget": {
+          "signature": "fn availability_budget(slo: Scalar, period: Time) -> Time",
+          "description": "Error budget as time, for an SLO measured over time: the downtime it allows over its period, (1 - slo) * period. Pass slo from 0 to 1, as 0.999 or 99.9%, not 99.9. 99.9% over 30 days is ~43 min; a negative budget means the % was left off",
+          "examples": [
+            {
+              "code": "availability_budget(99.9%, 30 days) -> min",
+              "value": "43.2 min",
+              "type": "Time"
+            }
+          ]
+        },
         "availability_budget_consumed": {
           "signature": "fn availability_budget_consumed(burn: Scalar, window: Time, period: Time) -> Scalar",
           "description": "Fraction of the error budget used when a burn rate holds for a window: burn * window / period. Workbook example: 36 times over 1 hour in a 30-day period uses 5%",
