@@ -15,9 +15,9 @@
  * with a failure when `REQUIRE_NUMBAT` is set (CI), and skips otherwise.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bumpedEnough, namesOf, preludeReach, readModuleFiles } from './api.mjs';
 import { examplesOfDefinition, readModule } from './lib/definitions.mjs';
@@ -36,7 +36,10 @@ export function examplesOf(text) {
   );
 }
 
-/** The results the program printed, in order: `[{ value, type }]`. A plain number has no dimension to show, so it is a scalar. */
+/**
+ * The results in the program's standard output, in order: `[{ value, type }]`. A plain number has no dimension to show, so it is a
+ * scalar. Only standard output: the notes of an error have the same form, and the program prints them on standard error.
+ */
 export function parseResults(output) {
   const results = [];
   for (const line of output.split('\n')) {
@@ -62,9 +65,9 @@ export function parseInfo(output) {
   return found;
 }
 
-/** The first error of the program's output, with its message and the line it points at. */
-export function firstError(output) {
-  const lines = output.split('\n');
+/** The first error on the program's standard error, with its message and the line it points at. */
+export function firstError(errors) {
+  const lines = errors.split('\n');
   const at = lines.findIndex((l) => /^error/.test(l.trim()));
   if (at < 0) return 'a line has no result';
   const caret = lines.slice(at).find((l) => /\^+\s+\S/.test(l));
@@ -72,24 +75,49 @@ export function firstError(output) {
   return `${lines[at].trim()}${caret ? `: ${caret.replace(/^.*?\^+\s+/, '')}` : ''}${where ? ` at \`${where.replace(/^\s*\d+\s*│\s*/, '').trim()}\`` : ''}`;
 }
 
+/** Where the program looks for its folder `numbat` under a home folder: macOS always, Linux because `run` sets `XDG_CONFIG_HOME` to it. */
+const CONFIG = join('Library', 'Application Support');
+
 /**
- * A configuration for the program that does not fetch exchange rates: the values must not depend on the network or on the day.
- * (A currency stays the unit it is written in. Only a conversion between currencies needs the rates, and no value here converts.)
+ * The program's own `units::currencies`, without the rates. It defines each currency by a rate that it downloads, so `2 USD` would need
+ * the network. Here each is a unit of its own, with the same names, so a name that is taken for a user is taken here. A price stays in
+ * its currency, and a conversion to another is an error, not a number of the day. The text comes from the release of the program: beside
+ * `NUMBAT_BIN`, or where `tools/install-numbat.mjs` unpacks it.
+ */
+function currenciesWithoutRates() {
+  const installed = join(root, '.numbat');
+  const releases = existsSync(installed) ? readdirSync(installed).map((name) => join(installed, name)) : [];
+  const file = [dirname(BIN), ...releases]
+    .map((dir) => join(dir, 'modules', 'units', 'currencies.nbt'))
+    .find((path) => existsSync(path));
+  if (!file) throw new Error('the modules of the numbat release were not found: run node tools/install-numbat.mjs');
+  const text = readFileSync(file, 'utf8').replace(/^(unit [^\s:]+: Money) = EUR \/ exchange_rate\("\w+"\)$/gm, '$1');
+  if (/=.*exchange_rate/.test(text))
+    throw new Error(`${file} defines a currency in a form that this tool does not know`);
+  return text;
+}
+
+/**
+ * A home folder in which the program works without the network, so that no value depends on it or on the day. The setting stops the
+ * download at its start; the module takes the place of the program's own, which downloads when `units::systems` loads it.
  */
 export function offlineConfigDir() {
   const dir = mkdtempSync(join(tmpdir(), 'unitpad-numbat-'));
-  mkdirSync(join(dir, 'numbat'));
-  writeFileSync(join(dir, 'numbat', 'config.toml'), '[exchange-rates]\nfetching-policy = "never"\n');
+  const numbat = join(dir, CONFIG, 'numbat');
+  mkdirSync(join(numbat, 'modules', 'units'), { recursive: true });
+  writeFileSync(join(numbat, 'config.toml'), '[exchange-rates]\nfetching-policy = "never"\n');
+  writeFileSync(join(numbat, 'modules', 'units', 'currencies.nbt'), currenciesWithoutRates());
   return dir;
 }
 
+/** Run lines in the program: `{ output, errors }`, its standard output and its standard error, or `{ error }` if it did not start. */
 export function run(config, modulesDir, lines, pretty) {
   const run = spawnSync(BIN, ['--color', 'never', '--pretty-print', pretty], {
     input: `${lines.join('\n')}\n`,
     encoding: 'utf8',
-    env: { ...process.env, NUMBAT_MODULES_PATH: modulesDir, XDG_CONFIG_HOME: config, HOME: config },
+    env: { ...process.env, NUMBAT_MODULES_PATH: modulesDir, XDG_CONFIG_HOME: join(config, CONFIG), HOME: config },
   });
-  return run.error ? { error: run.error.message } : { output: `${run.stdout}\n${run.stderr}` };
+  return run.error ? { error: run.error.message } : { output: run.stdout, errors: run.stderr };
 }
 
 /**
@@ -106,7 +134,7 @@ export function evaluate(config, modulesDir, id, text) {
   const results = run(config, modulesDir, [...head, ...names, ...codes.map((c) => c.code)], 'always');
   if (results.error) return { ok: false, error: results.error };
   const parsed = parseResults(results.output);
-  if (parsed.length !== names.length + codes.length) return { ok: false, error: firstError(results.output) };
+  if (parsed.length !== names.length + codes.length) return { ok: false, error: firstError(results.errors) };
 
   const info = run(config, modulesDir, [...head, ...functions.map((f) => `info ${f}`)], 'never');
   if (info.error) return { ok: false, error: info.error };

@@ -267,7 +267,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       for (const example of moduleExamples(files[id], definitions)) {
         const out = run(config, modulesDir, [...head, `use ${id}`, example.code], 'always');
         if (parseResults(out.output ?? '').length !== 1)
-          add(id, `${example.directive}: ${example.code}\n    ${firstError(out.output ?? out.error ?? '')}`);
+          add(id, `${example.directive}: ${example.code}\n    ${firstError(out.errors ?? out.error ?? '')}`);
       }
       const lets = definitions.filter((d) => d.kind === 'let');
       if (lets.length === 0) continue;

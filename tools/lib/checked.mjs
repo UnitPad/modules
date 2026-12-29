@@ -6,6 +6,7 @@
  *
  *   # checked: 2026-12-10 stated        the source states the figure
  *   # checked: 2026-12-10 derived       the source states the relation that the value is worked out from
+ *   # checked: 2026-12-10 in range "…"  the source states a range or a bound, quoted, and the value is an estimate inside it
  *   # checked: 2026-12-10 not stated    the source was read and does not state the figure
  *   # checked: unverified               nobody has compared the value with its source
  *
@@ -24,7 +25,7 @@ export const MAX_AGE_MONTHS = {
 };
 
 /** The statuses after a date, and whether the source backs the value (a value it does not back is due at once). */
-const STATUSES = { stated: true, derived: true, 'not stated': false };
+const STATUSES = { stated: true, derived: true, 'in range': true, 'not stated': false };
 
 /**
  * `2026-12-10 stated "words"` → `{ date, status, backed, quote }` (`quote` undefined when there is none), `unverified` →
@@ -33,16 +34,19 @@ const STATUSES = { stated: true, derived: true, 'not stated': false };
 export function parseChecked(value) {
   if (value === 'unverified') return { unverified: true };
   if (value.startsWith('unverified')) return { error: `\`# checked: ${value}\`: an unverified line has no quote` };
-  const m = /^(\S+)\s+(stated|derived|not stated)(?:\s+(.*))?$/.exec(value);
+  const m = /^(\S+)\s+(stated|derived|in range|not stated)(?:\s+(.*))?$/.exec(value);
   if (!m)
     return {
-      error: `\`# checked: ${value}\` is not \`YYYY-MM-DD\` and \`stated\`, \`derived\` or \`not stated\`, nor \`unverified\``,
+      error: `\`# checked: ${value}\` is not \`YYYY-MM-DD\` and \`stated\`, \`derived\`, \`in range\` or \`not stated\`, nor \`unverified\``,
     };
   const q = m[3] === undefined ? undefined : /^"([^"]*\S[^"]*)"$/.exec(m[3]);
   if (m[3] !== undefined && !q)
     return {
       error: `\`# checked: ${value}\`: the quote after the status is one "…" with words in it; write a double quote of the source as “ or ”`,
     };
+  // The range is the claim: without its words a reader cannot tell the estimate from a pick.
+  if (m[2] === 'in range' && !q)
+    return { error: `\`# checked: ${value}\`: an \`in range\` line quotes the range the source states` };
   const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(m[1]);
   const real =
     d && new Date(Date.UTC(Number(d[1]), Number(d[2]) - 1, Number(d[3]))).toISOString().slice(0, 10) === m[1];

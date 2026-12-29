@@ -59,19 +59,20 @@ A module does not declare whether it depends on the clock. UnitPad finds the lin
 
 ### Checked dates
 
-A value with an `@url` has a `# checked:` line directly above the `@url`. The line takes one of four forms:
+A value with an `@url` has a `# checked:` line directly above the `@url`. The line takes one of five forms:
 
 | Line | Means |
 |---|---|
 | `# checked: 2026-12-10 stated` | On that date, someone read the source, and it states the figure |
 | `# checked: 2026-12-10 derived` | On that date, someone read the source. It states the relation that the value is worked out from, such as `ρ = λ/(cμ)` for `capacity_nodes_with_utilization` |
+| `# checked: 2026-12-10 in range "…"` | On that date, someone read the source. It states a range or a bound (`single-digit millisecond`, `roughly 100–200 milliseconds`), quoted, and the value is an estimate inside it, for a sum on the back of an envelope. The value's description says it is an estimate. A figure no source bounds is not this: it is a pick, and a pick is an `@example`, not a value |
 | `# checked: 2026-12-10 not stated` | On that date, someone read the source, and it does not state the figure |
 | `# checked: unverified` | Nobody has compared the value with its source |
 
 A dated line may end with a quote: the words of the source, in straight double quotes. A reader can then judge the status again
 without opening the page. Write the words as the page gives them. Join two parts of the page with `…`, and write a formula on one line.
 Write a straight double quote of the source as a typographic one (`“` or `”`), because a straight one ends the quote.
-The quote is optional. Give one for each value that you mark `stated` or `derived`.
+The quote is optional, but for `in range`, where it is required. Give one for each value that you mark `stated` or `derived` too.
 
 ```numbat
 # checked: 2026-12-10 derived "We write ρ = λ/(c μ) for the server utilization and require ρ < 1 for the queue to be stable."

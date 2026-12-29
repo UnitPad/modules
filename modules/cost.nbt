@@ -17,42 +17,42 @@
 # `vcpu` is a shared unit (`units::systems::compute`), so per-vCPU prices scale by a typed vCPU count.
 
 # highlight: m7i.large
-# checked: unverified
+# checked: 2026-12-10 stated "The m7i.large instance is in the General purpose family with 2 vCPUs, 8 GiB of memory and up to 12.5 Gibps of bandwidth starting at $0.1008 per hour."
 @url("https://instances.vantage.sh/aws/ec2/m7i.large")
 @description("EC2 m7i.large on-demand, Linux (2 vCPU, 8 GiB)")
 let cost_ec2_m7i_large = 0.1008 USD / hour
 
-# checked: unverified
+# checked: 2026-12-10 derived "The m7i.large instance is in the General purpose family with 2 vCPUs, 8 GiB of memory and up to 12.5 Gibps of bandwidth starting at $0.1008 per hour."
 @url("https://instances.vantage.sh/aws/ec2/m7i.large")
 @description("EC2 general-purpose price per vCPU-hour, 4 GiB RAM per vCPU (cost_ec2_m7i_large / (2 vcpu))")
 let cost_ec2_vcpu = cost_ec2_m7i_large / (2 vcpu)
 
 # --- S3 Standard ---
 # highlight: S3 storage
-# checked: unverified
+# checked: 2026-12-10 stated "US East (N. Virginia) … S3 Standard … First 50 TB / Month $0.023 per GB"
 @url("https://aws.amazon.com/s3/pricing/")
 @description("S3 Standard storage, first 50 TB")
 let cost_s3_storage = 0.023 USD / GB / month
 
 # S3 request prices are billed per request, so multiplying by a typed request
 # count produces USD.
-# checked: unverified
+# checked: 2026-12-10 stated "PUT, COPY, POST, LIST requests (per 1,000 requests) … S3 Standard $0.005"
 @url("https://aws.amazon.com/s3/pricing/")
 @description("S3 PUT/COPY/POST/LIST, per request ($0.005 per 1,000)")
 let cost_s3_put = 0.005 USD / (1000 request)
 
-# checked: unverified
+# checked: 2026-12-10 stated "GET, SELECT, and all other requests (per 1,000 requests) … S3 Standard … $0.0004"
 @url("https://aws.amazon.com/s3/pricing/")
 @description("S3 GET, per request ($0.0004 per 1,000)")
 let cost_s3_get = 0.0004 USD / (1000 request)
 
 # --- EBS ---
-# checked: unverified
+# checked: 2026-12-10 stated "US East (N. Virginia) … General Purpose SSD (gp3) - Storage $0.08 per GB-month of provisioned storage"
 @url("https://aws.amazon.com/ebs/pricing/")
 @description("EBS gp3 storage (includes 3,000 IOPS and 125 MB/s)")
 let cost_ebs_gp3 = 0.08 USD / GB / month
 
-# checked: unverified
+# checked: 2026-12-10 stated "General Purpose SSD (gp3) - IOPS 3,000 IOPS free and $0.005/provisioned IOPS-month over 3,000"
 @url("https://aws.amazon.com/ebs/pricing/")
 @description("EBS gp3 IOPS above the 3,000 baseline, per provisioned IOPS-month")
 let cost_ebs_gp3_iops = 0.005 USD / IOPS / month
@@ -61,25 +61,25 @@ let cost_ebs_gp3_iops = 0.005 USD / IOPS / month
 # Priced per read and write request unit (`dynamodb_rru`, `dynamodb_wru`), which
 # the shared `units` module defines so `throughput::db` caps use them too.
 
-# checked: unverified
+# checked: 2026-12-10 stated "US East (N. Virginia) … Write Request Units (WRU) $0.625 per million WRUs"
 @url("https://aws.amazon.com/dynamodb/pricing/on-demand/")
 @description("DynamoDB on-demand write, per write request unit ($0.625 per million)")
 let cost_dynamodb_write = 0.625 USD / (1_000_000 dynamodb_write_request_unit)
 
-# checked: unverified
+# checked: 2026-12-10 stated "US East (N. Virginia) … Read Request Units (RRU) $0.125 per million RRUs"
 @url("https://aws.amazon.com/dynamodb/pricing/on-demand/")
 @description("DynamoDB on-demand read, per read request unit ($0.125 per million)")
 let cost_dynamodb_read = 0.125 USD / (1_000_000 dynamodb_read_request_unit)
 
 # --- Data transfer ---
 # highlight: egress
-# checked: unverified
+# checked: 2026-12-10 stated "Data Transfer OUT From Amazon S3 To Internet … First 10 TB / Month $0.09 per GB"
 @url("https://aws.amazon.com/s3/pricing/")
 @description("Data transfer out to the internet, first 10 TB/month")
 let cost_egress_internet = 0.09 USD / GB
 
 # highlight: cross-AZ
-# checked: unverified
+# checked: 2026-12-10 stated "across Availability Zones in the same AWS Region is charged at $0.01/GB in each direction."
 @url("https://aws.amazon.com/ec2/pricing/on-demand/")
 @description("Data transfer between AZs in a region, charged in each direction (so $0.02/GB per round trip; often dominates replication cost)")
 let cost_cross_az = 0.01 USD / GB

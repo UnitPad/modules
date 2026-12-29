@@ -66,7 +66,6 @@ The five packages are development tools, and nothing runs at runtime. Dependabot
 1. Run `pnpm outdated` to list what has a newer version.
 2. Run `pnpm update --interactive` and choose what to move. pnpm refuses a version younger than 14 days (`minimumReleaseAge` in `pnpm-workspace.yaml`), which is the rule of this repository.
 3. Run `pnpm run check`, then commit `package.json` and `pnpm-lock.yaml` together, and push to `main`.
-4. After 2026-10-16, delete the two `minimumReleaseAgeExclude` lines in `pnpm-workspace.yaml`: `eslint@10.12.0` and `globals@17.13.0` have matured by then, and the lines do nothing.
 
 ## Make a release
 
@@ -82,6 +81,5 @@ The five packages are development tools, and nothing runs at runtime. Dependabot
 
 ## Not built
 
-- A check of the functions. `values.json` holds the values (`let`) only. A function's signature and its `@example` results are not compared.
 - A check that the checksums in `numbat-version.json` match a second source. They come from the release on GitHub, when the version was chosen.
 - Issues opened from the lists of due values and dead sources. The list of due values is only in the summary of each run. A dead source fails the run, and GitHub emails the failure to the person who last changed the schedule in `maintenance.yml`.
