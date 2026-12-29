@@ -66,7 +66,6 @@ The five packages are development tools, and nothing runs at runtime. Dependabot
 1. Run `pnpm outdated` to list what has a newer version.
 2. Run `pnpm update --interactive` and choose what to move. pnpm refuses a version younger than 14 days (`minimumReleaseAge` in `pnpm-workspace.yaml`), which is the rule of this repository.
 3. Run `pnpm run check`, then commit `package.json` and `pnpm-lock.yaml` together, and push to `main`.
-4. After 2026-10-16, delete the two `minimumReleaseAgeExclude` lines in `pnpm-workspace.yaml`: `eslint@10.12.0` and `globals@17.13.0` have matured by then, and the lines do nothing.
 
 ## Make a release
 
