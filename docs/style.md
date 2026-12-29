@@ -27,7 +27,7 @@ Each module starts with comments that describe it:
 # title: Throughput (Storage)
 # description: One-line summary
 # source: https://example.com/reference
-# checked: 2026-10
+# kind: benchmark
 # vendor: aws, redis
 ```
 
@@ -37,13 +37,10 @@ Each module starts with comments that describe it:
 | `# title:` | Required. The label in the Modules menu. |
 | `# description:` | Required. One line, shown in the menu and on the module's card. |
 | `# source:` | Optional. A link on the module's card. |
-| `# checked:` | Required. The month someone last compared the numbers with their sources (`2026-10`), or `unverified`. |
+| `# kind:` | Required when a value has an `@url`. The kind of the module's values, which sets how old a check may get (see "Checked dates"). |
 | `# vendor:` | Optional. A comma list that the Modules filter box matches. |
 
-Raise `# checked:` only for what you compared. A module with one fixed value is not checked as a whole.
-
-A build never fails because a month is old. `tools/stale.mjs` lists the modules that are due, and `tools/links.mjs` lists the
-sources that no longer answer. A schedule runs both. A pull request never does.
+A module has no checked date of its own. Each sourced value has one (see "Checked dates").
 
 A module does not declare whether it depends on the clock. UnitPad finds the lines that read `now()` or `today()` and updates them.
 
@@ -53,8 +50,68 @@ A module does not declare whether it depends on the clock. UnitPad finds the lin
 
 - Put `@description("…")` on every `let` and `fn`.
 - Put `@url("…")` on every value that has a source. The link is the source of truth for the figure.
-- A rule of thumb with no primary source may omit `@url`. Its description then says so.
+- A rule of thumb with no public source behind the figure is not a `let`. Write a `fn` of the assumption, as
+  `capacity_peak_rate(avg, factor)` does. The number goes only in an `@example`, and the example's note says that it is an
+  illustration. Why: a sheet then writes its own assumption, and no figure looks sourced when it is not.
+- A `let` whose source does not state its figure (`not stated`) does not ship. Ship the figure that the source states, with its
+  conditions in the description, or write a `fn` as for a rule of thumb. `throughput::db` does both.
 - Say when a number is not documented: `estimate`, `~`, `rule of thumb`, `legacy whitepaper`.
+
+### Checked dates
+
+A value with an `@url` has a `# checked:` line directly above the `@url`. The line takes one of five forms:
+
+| Line | Means |
+|---|---|
+| `# checked: 2026-12-10 stated` | On that date, someone read the source, and it states the figure |
+| `# checked: 2026-12-10 derived` | On that date, someone read the source. It states the relation that the value is worked out from, such as `ρ = λ/(cμ)` for `capacity_nodes_with_utilization` |
+| `# checked: 2026-12-10 in range "…"` | On that date, someone read the source. It states a range or a bound (`single-digit millisecond`, `roughly 100–200 milliseconds`), quoted, and the value is an estimate inside it, for a sum on the back of an envelope. The value's description says it is an estimate. A figure no source bounds is not this: it is a pick, and a pick is an `@example`, not a value |
+| `# checked: 2026-12-10 not stated` | On that date, someone read the source, and it does not state the figure |
+| `# checked: unverified` | Nobody has compared the value with its source |
+
+A dated line may end with a quote: the words of the source, in straight double quotes. A reader can then judge the status again
+without opening the page. Write the words as the page gives them. Join two parts of the page with `…`, and write a formula on one line.
+Write a straight double quote of the source as a typographic one (`“` or `”`), because a straight one ends the quote.
+The quote is optional, but for `in range`, where it is required. Give one for each value that you mark `stated` or `derived` too.
+
+```numbat
+# checked: 2026-12-10 derived "We write ρ = λ/(c μ) for the server utilization and require ρ < 1 for the queue to be stable."
+@url("https://en.wikipedia.org/wiki/M/M/c_queue")
+```
+
+```numbat
+# highlight: DynamoDB
+# kind: quota
+# checked: 2026-12-10 stated "Every partition in a DynamoDB table is designed to deliver a maximum capacity of 3,000 read units per second and 1,000 write units per second."
+@url("https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html")
+@description("DynamoDB writes per partition: 1,000 WCU/s (1 KB items)")
+let throughput_db_dynamodb_wcu = 1_000 dynamodb_wru/s
+```
+
+- Set the date only for a value that you compared with its source. Never copy a date to a value that you did not read.
+- The date is a real day, `YYYY-MM-DD`, not in the future.
+- The kind of a value sets the most months that its check may age. The kind is the module's `# kind:`, once in the header. A
+  `# kind:` line directly above the `# checked:` line of one value sets that value's kind. `throughput::db` marks its DynamoDB
+  quotas this way.
+- A value has one `@url`, written whole on its own line as `@url("…")`. Each decorator stands on its own line, above the `let` or `fn`.
+- `tools/check-docs.mjs` refuses any other layout, so that no value slips past the check.
+- `MAX_AGE_MONTHS` in `tools/lib/checked.mjs` is the one place that sets the age of each kind:
+
+  | Kind | Months | For |
+  |---|---|---|
+  | `llm` | 3 | A model's speed, tokenizer or price |
+  | `price` | 6 | A list price |
+  | `quota` | 6 | A cloud quota, limit or SLA that a vendor can change |
+  | `benchmark` | 24 | A measured rate or latency |
+  | `spec` | 36 | A published hardware or product specification |
+  | `standard` | 120 | A standard, a law of queueing, a unit of time |
+
+- `tools/stale.mjs` lists a value as due when it is `unverified`, when it is `not stated`, or when its date is older than its kind allows.
+  It ends with the count and with how to clear an item. The weekly maintenance workflow writes the list to the summary of the run.
+  The list never fails the run. Why: a value does not become wrong because the calendar moved, and a run that is red each week
+  teaches the maintainer to ignore it. A pull request never runs it.
+- To clear an item, compare the value with its source. Then set the date and the status, or fix the value or its source.
+- `tools/links.mjs` lists the sources that no longer answer. The same workflow runs it, and a dead source fails the run.
 
 ### Functions
 
@@ -68,8 +125,8 @@ A module does not declare whether it depends on the clock. UnitPad finds the lin
   Why: the types show the function's dimensions, and Numbat checks them at every call.
 - Add at least one `@example("…")` to every public `fn`. Use values with units. Keep each example inside the limits that the
   description states, such as `0 ≤ rho < 1`.
-- Numbat has no default arguments and no overloading. A variant needs its own name: `capacity_nodes` and
-  `capacity_nodes_with_utilization(load, per_node, utilization)`.
+- Numbat has no default arguments and no overloading. A variant needs its own name: `capacity_peak_rate(avg, factor)` and
+  `capacity_peak_factor_from_share(share, window)`.
 
 ### Usage lines and highlights
 
@@ -83,7 +140,7 @@ A module does not declare whether it depends on the clock. UnitPad finds the lin
 A card shows the description next to the definition, so the two must agree.
 
 - Name a value by its real identifier. Every identifier in the text must exist: a name in the module, a parameter, or a constant
-  from another module. Do not invent a short form. A `target` in the text when the name is `capacity_target_utilization` is a bug.
+  from another module. Do not invent a short form. A `rate` in the text when the parameter is `avg` is a bug.
 - Keep the formula and the units in the text equal to the body.
 - Point `@url` at the model the code uses. Sizing over `c` servers is the utilization law (`M/M/c`), not `M/M/1`.
 - When a body uses another value, name that value in the description. `throughput_storage_nvme_rand_read` names
@@ -96,7 +153,7 @@ A card shows the description next to the definition, so the two must agree.
   `count_lambda_concurrency = 1_000 request`. A count nothing else measures (connections, partitions, parts) stays a plain
   number. So does a true ratio (an SLA, a compression ratio).
 - Name a count rate by what it counts, then add a qualifier: `_requests`, `_ops`, `_msgs`, `_records`, `_rows`, `_iops`, `_wcu`,
-  `_rcu`. Examples: `throughput_s3_get_requests_per_prefix`, `throughput_db_sql_read_ops_high`. Never use `_qps`, `_rps` or
+  `_rcu`. Examples: `throughput_s3_get_requests_per_prefix`, `throughput_db_clickhouse_insert_requests`. Never use `_qps`, `_rps` or
   `_tps`. They do not say what is counted.
 - Price per request, operation or capacity unit with that unit in the denominator, so that a typed count times the price gives money.
   Give billable quantities that do not mix their own units. DynamoDB read and write request units are one example.
@@ -185,7 +242,9 @@ Rules for the shared units:
 | Rule | Held by |
 |---|---|
 | A file name is kebab-case. A module defines a value or a function | `tools/style.mjs` |
-| The header: the `# Import with:` line, `# title:`, `# description:`, `# checked:`, and `# highlight:` above a value | `tools/style.mjs` |
+| The header: the `# Import with:` line, `# title:`, `# description:`, and `# highlight:` above a value | `tools/style.mjs` |
+| A value with an `@url` has a valid `# checked:` line directly above its one `@url`, a real date not in the future, a quote in straight double quotes if any, and a known kind | `tools/check-docs.mjs` |
+| A value that is `unverified`, `not stated` or older than its kind allows is listed in the summary of the weekly run | `tools/stale.mjs` |
 | A title and a description: no em dash, three dots, contraction or exclamation mark, no banned word, no `Numbat`, sentences of 20 words at most | `tools/style.mjs` |
 | Every value and function starts with the module path and has `@description` | `tools/style.mjs` |
 | A public function has an `@example` and a type on every parameter and on its result | `tools/style.mjs` |

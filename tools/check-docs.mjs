@@ -5,13 +5,17 @@
  * repository (it names UnitPad, not "the app", and has no path, command or link of the private repository). Plain Node, no
  * dependencies, so this repository runs it and the private repository imports it (`checkDocument`).
  *
- *   node tools/check-docs.mjs [file …]      (no files: the README, CONTRIBUTING and docs/*.md of this repository)
+ * It also holds each module to the date of its sources (`docs/style.md`, "Checked dates"): a value with an `@url` has a valid
+ * `# checked:` line and a known kind (`checkedIssues` in `tools/lib/checked.mjs`).
+ *
+ *   node tools/check-docs.mjs [file …]      (no files: the README, CONTRIBUTING, docs/*.md and every .nbt in modules/)
  *
  * A line that has to break a rule (a guide that quotes the words it bans) ends with `<!-- docs-check: ignore -->`.
  */
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkedIssues } from './lib/checked.mjs';
 
 export const MAX_WORDS = 25;
 
@@ -121,12 +125,32 @@ function defaultFiles(root) {
   return files;
 }
 
+/** The module files under a folder, at any depth. */
+function moduleFiles(dir) {
+  const files = [];
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name);
+    if (statSync(full).isDirectory()) files.push(...moduleFiles(full));
+    else if (name.endsWith('.nbt')) files.push(full);
+  }
+  return files;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = fileURLToPath(new URL('..', import.meta.url));
-  const files = process.argv.length > 2 ? process.argv.slice(2) : defaultFiles(root);
+  const files =
+    process.argv.length > 2
+      ? process.argv.slice(2)
+      : [...defaultFiles(root), ...moduleFiles(join(root, 'modules')).sort()];
   let failed = 0;
   for (const file of files) {
-    const problems = checkDocument(readFileSync(file, 'utf8'));
+    const text = readFileSync(file, 'utf8');
+    const problems = file.endsWith('.nbt')
+      ? checkedIssues(text).map((issue) => {
+          const m = /^line (\d+): (.*)$/s.exec(issue);
+          return { line: Number(m[1]), message: m[2] };
+        })
+      : checkDocument(text);
     if (problems.length === 0) console.log(`ok   ${relative(process.cwd(), file)}`);
     else {
       failed++;

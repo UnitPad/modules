@@ -1,6 +1,7 @@
 name: Maintenance
 
-# Two lists that a pull request never runs: the modules that are due a check, and the sources that no longer answer.
+# Two lists that a pull request never runs: the sourced values that are due a check, and the sources that no longer answer.
+# The list of due values is a to-do and never fails the run. A dead source is a real break, so the links job fails.
 on:
   schedule:
     - cron: '17 5 * * 1'
@@ -11,7 +12,7 @@ permissions:
 
 jobs:
   stale:
-    name: Modules due a check
+    name: Values due a check
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -19,12 +20,14 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 22
-      # The list is a to-do, not a failure: it is written to the summary of the run.
+      # The list, its count and how to clear an item go to the log and to the summary of the run.
       - run: |
+          node tools/stale.mjs > stale.txt
+          cat stale.txt
           {
-            echo '## Modules due a check'
+            echo '## Values due a check'
             echo
-            node tools/stale.mjs | sed 's/^/- /'
+            cat stale.txt
           } >> "$GITHUB_STEP_SUMMARY"
 
   links:

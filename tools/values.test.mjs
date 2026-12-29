@@ -1,9 +1,19 @@
 /** The values check (`values.mjs`): how it reads the program's output, what a change needs, and, with the program, that these modules pass. */
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, rmSync } from 'node:fs';
 import { test } from 'node:test';
-import { diffValues, examplesOf, parseInfo, parseResults, stepFor } from './values.mjs';
+import { fileURLToPath } from 'node:url';
+import {
+  diffValues,
+  examplesOf,
+  firstError,
+  offlineConfigDir,
+  parseInfo,
+  parseResults,
+  run,
+  stepFor,
+} from './values.mjs';
 
 test('reads each result with its value and dimension, and a plain number as a scalar', () => {
   const output = [
@@ -99,11 +109,49 @@ const program =
   process.env.NUMBAT_BIN ?? (existsSync(new URL('../.numbat/numbat', import.meta.url)) ? undefined : 'numbat');
 const available = program === undefined || !spawnSync(program, ['--version']).error;
 
-test(
-  'these modules load in the official program and match values.json',
-  { skip: !available && 'the numbat program is not installed' },
-  () => {
-    const run = execFileSync('node', [new URL('./values.mjs', import.meta.url).pathname], { encoding: 'utf8' });
-    assert.match(run, /^ok/);
-  },
-);
+const withProgram = { skip: !available && 'the numbat program is not installed' };
+
+/** An environment in which no download works: every request goes to a proxy on a port where nothing listens. */
+const noNetwork = { ...process.env };
+for (const name of ['HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY'])
+  noNetwork[name] = noNetwork[name.toLowerCase()] = 'http://127.0.0.1:9';
+// Not empty: the program takes an empty list of exceptions for every host.
+delete noNetwork.NO_PROXY;
+delete noNetwork.no_proxy;
+
+test('these modules load in the official program and match values.json, without the network', withProgram, () => {
+  const check = fileURLToPath(new URL('./values.mjs', import.meta.url));
+  assert.match(execFileSync('node', [check], { encoding: 'utf8', env: noNetwork }), /^ok/);
+});
+
+/** Run one line after `use units::systems` in the program, with the modules of this repository. */
+function runLine(line) {
+  const config = offlineConfigDir();
+  try {
+    return run(config, fileURLToPath(new URL('../modules', import.meta.url)), ['use units::systems', line], 'always');
+  } finally {
+    rmSync(config, { recursive: true, force: true });
+  }
+}
+
+test('an expression that fails has an error and no result, wherever the error points', withProgram, () => {
+  // The program indents the notes of an error by the width of the line numbers it shows: `sum` is on a line past 100 of its module.
+  for (const line of ['2 USB', '1/0', 'sum(5)', 'hex("x")']) {
+    const { output, errors } = runLine(line);
+    assert.deepEqual(parseResults(output), [], line);
+    assert.match(firstError(errors), /^error/, line);
+  }
+});
+
+test('a price keeps its currency, and a conversion to another is an error, not a number', withProgram, () => {
+  assert.deepEqual(parseResults(runLine('2 USD').output), [{ value: '2 $', type: 'Money' }]);
+  const converted = runLine('2 USD -> EUR');
+  assert.deepEqual(parseResults(converted.output), []);
+  assert.match(converted.errors, /can not be converted/);
+});
+
+test('every currency of the program is known, and its names are taken', withProgram, () => {
+  assert.deepEqual(parseResults(runLine('3 GBP').output), [{ value: '3 £', type: 'Money' }]);
+  // `try` is an alias of the Turkish lira.
+  assert.match(runLine('unit try: Length').errors, /already in use/);
+});
