@@ -75,14 +75,31 @@ export function firstError(output) {
   return `${lines[at].trim()}${caret ? `: ${caret.replace(/^.*?\^+\s+/, '')}` : ''}${where ? ` at \`${where.replace(/^\s*\d+\s*│\s*/, '').trim()}\`` : ''}`;
 }
 
+/** Where the program looks for its folder `numbat` under a home folder: macOS always, Linux because `run` sets `XDG_CONFIG_HOME` to it. */
+const CONFIG = join('Library', 'Application Support');
+
 /**
- * A configuration for the program that does not fetch exchange rates: the values must not depend on the network or on the day.
- * (A currency stays the unit it is written in. Only a conversion between currencies needs the rates, and no value here converts.)
+ * The program's `units::currencies`, without the rates. Its own defines each currency by a rate that it downloads, so `2 USD` would
+ * need the network. Here the dollar is a unit of its own: a price stays in it, and a conversion to another currency is an error, not a
+ * number of the day. A currency that a module starts to use is added here; until then the program does not know it.
+ */
+const CURRENCIES = `use units::currency
+
+@name("US dollar")
+@aliases(dollars, USD, usd, $: short)
+unit dollar: Money
+`;
+
+/**
+ * A home folder in which the program works without the network, so that no value depends on it or on the day. The setting stops the
+ * download at its start; the module takes the place of the program's own, which downloads when `units::systems` loads it.
  */
 export function offlineConfigDir() {
   const dir = mkdtempSync(join(tmpdir(), 'unitpad-numbat-'));
-  mkdirSync(join(dir, 'numbat'));
-  writeFileSync(join(dir, 'numbat', 'config.toml'), '[exchange-rates]\nfetching-policy = "never"\n');
+  const numbat = join(dir, CONFIG, 'numbat');
+  mkdirSync(join(numbat, 'modules', 'units'), { recursive: true });
+  writeFileSync(join(numbat, 'config.toml'), '[exchange-rates]\nfetching-policy = "never"\n');
+  writeFileSync(join(numbat, 'modules', 'units', 'currencies.nbt'), CURRENCIES);
   return dir;
 }
 
@@ -90,7 +107,7 @@ export function run(config, modulesDir, lines, pretty) {
   const run = spawnSync(BIN, ['--color', 'never', '--pretty-print', pretty], {
     input: `${lines.join('\n')}\n`,
     encoding: 'utf8',
-    env: { ...process.env, NUMBAT_MODULES_PATH: modulesDir, XDG_CONFIG_HOME: config, HOME: config },
+    env: { ...process.env, NUMBAT_MODULES_PATH: modulesDir, XDG_CONFIG_HOME: join(config, CONFIG), HOME: config },
   });
   return run.error ? { error: run.error.message } : { output: `${run.stdout}\n${run.stderr}` };
 }

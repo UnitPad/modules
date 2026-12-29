@@ -1,9 +1,10 @@
 /** The values check (`values.mjs`): how it reads the program's output, what a change needs, and, with the program, that these modules pass. */
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, rmSync } from 'node:fs';
 import { test } from 'node:test';
-import { diffValues, examplesOf, parseInfo, parseResults, stepFor } from './values.mjs';
+import { fileURLToPath } from 'node:url';
+import { diffValues, examplesOf, offlineConfigDir, parseInfo, parseResults, run, stepFor } from './values.mjs';
 
 test('reads each result with its value and dimension, and a plain number as a scalar', () => {
   const output = [
@@ -104,11 +105,30 @@ const program =
   process.env.NUMBAT_BIN ?? (existsSync(new URL('../.numbat/numbat', import.meta.url)) ? undefined : 'numbat');
 const available = program === undefined || !spawnSync(program, ['--version']).error;
 
-test(
-  'these modules load in the official program and match values.json',
-  { skip: !available && 'the numbat program is not installed' },
-  () => {
-    const run = execFileSync('node', [new URL('./values.mjs', import.meta.url).pathname], { encoding: 'utf8' });
-    assert.match(run, /^ok/);
-  },
-);
+const withProgram = { skip: !available && 'the numbat program is not installed' };
+
+/** An environment in which no download works: every request goes to a proxy on a port where nothing listens. */
+const noNetwork = { ...process.env };
+for (const name of ['HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY'])
+  noNetwork[name] = noNetwork[name.toLowerCase()] = 'http://127.0.0.1:9';
+// Not empty: the program takes an empty list of exceptions for every host.
+delete noNetwork.NO_PROXY;
+delete noNetwork.no_proxy;
+
+test('these modules load in the official program and match values.json, without the network', withProgram, () => {
+  const check = fileURLToPath(new URL('./values.mjs', import.meta.url));
+  assert.match(execFileSync('node', [check], { encoding: 'utf8', env: noNetwork }), /^ok/);
+});
+
+test('a price keeps its currency, and a conversion to another is an error, not a number', withProgram, () => {
+  const config = offlineConfigDir();
+  try {
+    const modules = fileURLToPath(new URL('../modules', import.meta.url));
+    const output = (line) => run(config, modules, ['use units::systems', line], 'always').output;
+    assert.deepEqual(parseResults(output('2 USD')), [{ value: '2 $', type: 'Money' }]);
+    assert.deepEqual(parseResults(output('2 USD -> EUR')), []);
+    assert.match(output('2 USD -> EUR'), /can not be converted/);
+  } finally {
+    rmSync(config, { recursive: true, force: true });
+  }
+});
