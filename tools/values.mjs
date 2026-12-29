@@ -37,13 +37,13 @@ export function examplesOf(text) {
 }
 
 /**
- * The results the program printed, in order: `[{ value, type }]`. A plain number has no dimension to show, so it is a scalar. A result
- * has four spaces before its `=`. The notes of an error start with `=` too, further left, and are not results.
+ * The results in the program's standard output, in order: `[{ value, type }]`. A plain number has no dimension to show, so it is a
+ * scalar. Only standard output: the notes of an error have the same form, and the program prints them on standard error.
  */
 export function parseResults(output) {
   const results = [];
   for (const line of output.split('\n')) {
-    const result = /^ {4}=\s+(.*?)(?:\s{2,}\[(.*)\])?\s*$/.exec(line);
+    const result = /^\s*=\s+(.*?)(?:\s{2,}\[(.*)\])?\s*$/.exec(line);
     if (result) results.push({ value: result[1], type: result[2] ?? 'Scalar' });
   }
   return results;
@@ -65,9 +65,9 @@ export function parseInfo(output) {
   return found;
 }
 
-/** The first error of the program's output, with its message and the line it points at. */
-export function firstError(output) {
-  const lines = output.split('\n');
+/** The first error on the program's standard error, with its message and the line it points at. */
+export function firstError(errors) {
+  const lines = errors.split('\n');
   const at = lines.findIndex((l) => /^error/.test(l.trim()));
   if (at < 0) return 'a line has no result';
   const caret = lines.slice(at).find((l) => /\^+\s+\S/.test(l));
@@ -103,13 +103,14 @@ export function offlineConfigDir() {
   return dir;
 }
 
+/** Run lines in the program: `{ output, errors }`, its standard output and its standard error, or `{ error }` if it did not start. */
 export function run(config, modulesDir, lines, pretty) {
   const run = spawnSync(BIN, ['--color', 'never', '--pretty-print', pretty], {
     input: `${lines.join('\n')}\n`,
     encoding: 'utf8',
     env: { ...process.env, NUMBAT_MODULES_PATH: modulesDir, XDG_CONFIG_HOME: join(config, CONFIG), HOME: config },
   });
-  return run.error ? { error: run.error.message } : { output: `${run.stdout}\n${run.stderr}` };
+  return run.error ? { error: run.error.message } : { output: run.stdout, errors: run.stderr };
 }
 
 /**
@@ -126,7 +127,7 @@ export function evaluate(config, modulesDir, id, text) {
   const results = run(config, modulesDir, [...head, ...names, ...codes.map((c) => c.code)], 'always');
   if (results.error) return { ok: false, error: results.error };
   const parsed = parseResults(results.output);
-  if (parsed.length !== names.length + codes.length) return { ok: false, error: firstError(results.output) };
+  if (parsed.length !== names.length + codes.length) return { ok: false, error: firstError(results.errors) };
 
   const info = run(config, modulesDir, [...head, ...functions.map((f) => `info ${f}`)], 'never');
   if (info.error) return { ok: false, error: info.error };

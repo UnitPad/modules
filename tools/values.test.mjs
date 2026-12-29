@@ -4,7 +4,16 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, rmSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { diffValues, examplesOf, offlineConfigDir, parseInfo, parseResults, run, stepFor } from './values.mjs';
+import {
+  diffValues,
+  examplesOf,
+  firstError,
+  offlineConfigDir,
+  parseInfo,
+  parseResults,
+  run,
+  stepFor,
+} from './values.mjs';
 
 test('reads each result with its value and dimension, and a plain number as a scalar', () => {
   const output = [
@@ -28,11 +37,6 @@ test('reads each result with its value and dimension, and a plain number as a sc
 
 test('has no result for an expression that failed', () => {
   assert.deepEqual(parseResults('  a_x\nerror: while type checking\n'), []);
-});
-
-test('does not take a note of an error for a result', () => {
-  for (const note of ["  = Did you mean 'USD'?", '  =  left hand side: Length', '  = Division by zero', ' = 0: /'])
-    assert.deepEqual(parseResults(`  2 USB\n\nerror: while type checking\n${note}\n`), [], note);
 });
 
 test('reads the signature and the description of each function from `info`', () => {
@@ -120,15 +124,28 @@ test('these modules load in the official program and match values.json, without 
   assert.match(execFileSync('node', [check], { encoding: 'utf8', env: noNetwork }), /^ok/);
 });
 
-test('a price keeps its currency, and a conversion to another is an error, not a number', withProgram, () => {
+/** Run one line after `use units::systems` in the program, with the modules of this repository. */
+function runLine(line) {
   const config = offlineConfigDir();
   try {
-    const modules = fileURLToPath(new URL('../modules', import.meta.url));
-    const output = (line) => run(config, modules, ['use units::systems', line], 'always').output;
-    assert.deepEqual(parseResults(output('2 USD')), [{ value: '2 $', type: 'Money' }]);
-    assert.deepEqual(parseResults(output('2 USD -> EUR')), []);
-    assert.match(output('2 USD -> EUR'), /can not be converted/);
+    return run(config, fileURLToPath(new URL('../modules', import.meta.url)), ['use units::systems', line], 'always');
   } finally {
     rmSync(config, { recursive: true, force: true });
   }
+}
+
+test('an expression that fails has an error and no result, wherever the error points', withProgram, () => {
+  // The program indents the notes of an error by the width of the line numbers it shows: `sum` is on a line past 100 of its module.
+  for (const line of ['2 USB', '1/0', 'sum(5)', 'hex("x")']) {
+    const { output, errors } = runLine(line);
+    assert.deepEqual(parseResults(output), [], line);
+    assert.match(firstError(errors), /^error/, line);
+  }
+});
+
+test('a price keeps its currency, and a conversion to another is an error, not a number', withProgram, () => {
+  assert.deepEqual(parseResults(runLine('2 USD').output), [{ value: '2 $', type: 'Money' }]);
+  const converted = runLine('2 USD -> EUR');
+  assert.deepEqual(parseResults(converted.output), []);
+  assert.match(converted.errors, /can not be converted/);
 });
