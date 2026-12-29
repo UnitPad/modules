@@ -41,7 +41,7 @@ edited by hand.
 |---|---|---|
 | `.github/workflows/check.yml` | Each push to `main`, and each pull request from a contributor | `pnpm install --frozen-lockfile`, installs `numbat`, then `pnpm run check` |
 | `.github/workflows/release.yml` | A tag `vX.Y.Z` | The same check, then the tag, `api.json` and `values.json` must match the version, then `npm publish` with provenance (npm, not pnpm: see below) |
-| `.github/workflows/maintenance.yml` | Each Monday | Lists the sourced values that are due a check in the summary of the run (`tools/stale.mjs`), and fails when a source no longer answers (`tools/links.mjs`) |
+| `.github/workflows/maintenance.yml` | Each Monday | Lists the sourced values that are due a check in the summary of the run (`tools/stale.mjs`), and fails when a source no longer answers (`tools/links.mjs`) or a package in the lockfile has a high or critical advisory (`pnpm audit`) |
 | `.github/dependabot.yml` | Each Monday | Opens pull requests for Actions updates only. The maintainer merges or closes each one |
 
 The release workflow holds no secret. The package's settings on npmjs.com name `UnitPad/modules` and `release.yml` as its trusted

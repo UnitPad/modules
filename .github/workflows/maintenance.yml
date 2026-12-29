@@ -1,7 +1,8 @@
 name: Maintenance
 
-# Two lists that a pull request never runs: the sourced values that are due a check, and the sources that no longer answer.
-# The list of due values is a to-do and never fails the run. A dead source is a real break, so the links job fails.
+# Three things that a pull request never runs: the sourced values that are due a check, the sources that no longer answer, and the
+# packages with a known vulnerability. The list of due values is a to-do and never fails the run. A dead source is a real break, and a
+# vulnerable package needs an update, so those jobs fail.
 on:
   schedule:
     - cron: '17 5 * * 1'
@@ -41,3 +42,18 @@ jobs:
           node-version: 22
       # A source that does not answer fails the run, so the maintainers are told.
       - run: node tools/links.mjs
+
+  audit:
+    name: Packages with a known vulnerability
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # The version is `packageManager` in package.json. Nothing is installed: an audit reads the lockfile.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      # An advisory that is high or critical fails the run, so the maintainers are told. Dependabot does not manage the packages
+      # (.github/dependabot.yml says why), so nothing else would say it.
+      - run: pnpm audit --audit-level high
