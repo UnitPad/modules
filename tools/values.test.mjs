@@ -149,3 +149,9 @@ test('a price keeps its currency, and a conversion to another is an error, not a
   assert.deepEqual(parseResults(converted.output), []);
   assert.match(converted.errors, /can not be converted/);
 });
+
+test('every currency of the program is known, and its names are taken', withProgram, () => {
+  assert.deepEqual(parseResults(runLine('3 GBP').output), [{ value: '3 £', type: 'Money' }]);
+  // `try` is an alias of the Turkish lira.
+  assert.match(runLine('unit try: Length').errors, /already in use/);
+});

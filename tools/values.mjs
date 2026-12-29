@@ -15,9 +15,9 @@
  * with a failure when `REQUIRE_NUMBAT` is set (CI), and skips otherwise.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bumpedEnough, namesOf, preludeReach, readModuleFiles } from './api.mjs';
 import { examplesOfDefinition, readModule } from './lib/definitions.mjs';
@@ -79,16 +79,23 @@ export function firstError(errors) {
 const CONFIG = join('Library', 'Application Support');
 
 /**
- * The program's `units::currencies`, without the rates. Its own defines each currency by a rate that it downloads, so `2 USD` would
- * need the network. Here the dollar is a unit of its own: a price stays in it, and a conversion to another currency is an error, not a
- * number of the day. A currency that a module starts to use is added here; until then the program does not know it.
+ * The program's own `units::currencies`, without the rates. It defines each currency by a rate that it downloads, so `2 USD` would need
+ * the network. Here each is a unit of its own, with the same names, so a name that is taken for a user is taken here. A price stays in
+ * its currency, and a conversion to another is an error, not a number of the day. The text comes from the release of the program: beside
+ * `NUMBAT_BIN`, or where `tools/install-numbat.mjs` unpacks it.
  */
-const CURRENCIES = `use units::currency
-
-@name("US dollar")
-@aliases(dollars, USD, usd, $: short)
-unit dollar: Money
-`;
+function currenciesWithoutRates() {
+  const installed = join(root, '.numbat');
+  const releases = existsSync(installed) ? readdirSync(installed).map((name) => join(installed, name)) : [];
+  const file = [dirname(BIN), ...releases]
+    .map((dir) => join(dir, 'modules', 'units', 'currencies.nbt'))
+    .find((path) => existsSync(path));
+  if (!file) throw new Error('the modules of the numbat release were not found: run node tools/install-numbat.mjs');
+  const text = readFileSync(file, 'utf8').replace(/^(unit [^\s:]+: Money) = EUR \/ exchange_rate\("\w+"\)$/gm, '$1');
+  if (/=.*exchange_rate/.test(text))
+    throw new Error(`${file} defines a currency in a form that this tool does not know`);
+  return text;
+}
 
 /**
  * A home folder in which the program works without the network, so that no value depends on it or on the day. The setting stops the
@@ -99,7 +106,7 @@ export function offlineConfigDir() {
   const numbat = join(dir, CONFIG, 'numbat');
   mkdirSync(join(numbat, 'modules', 'units'), { recursive: true });
   writeFileSync(join(numbat, 'config.toml'), '[exchange-rates]\nfetching-policy = "never"\n');
-  writeFileSync(join(numbat, 'modules', 'units', 'currencies.nbt'), CURRENCIES);
+  writeFileSync(join(numbat, 'modules', 'units', 'currencies.nbt'), currenciesWithoutRates());
   return dir;
 }
 

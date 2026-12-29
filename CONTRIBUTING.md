@@ -62,7 +62,7 @@ sources.
 
 `pnpm install` points git at `.githooks/`. Its `pre-commit` runs the quick checks on what you staged: formatting, ESLint, markdownlint,
 the documents check, the names and version check, and the package contents. When a module is staged, it also runs the style check,
-which takes about 20 seconds. The tests and the values check run in CI. Skip the hook once with `git commit --no-verify`.
+which takes a few seconds. The tests and the values check run in CI. Skip the hook once with `git commit --no-verify`.
 
 ## Keeping numbers true
 
