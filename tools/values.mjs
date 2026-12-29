@@ -36,11 +36,14 @@ export function examplesOf(text) {
   );
 }
 
-/** The results the program printed, in order: `[{ value, type }]`. A plain number has no dimension to show, so it is a scalar. */
+/**
+ * The results the program printed, in order: `[{ value, type }]`. A plain number has no dimension to show, so it is a scalar. A result
+ * has four spaces before its `=`. The notes of an error start with `=` too, further left, and are not results.
+ */
 export function parseResults(output) {
   const results = [];
   for (const line of output.split('\n')) {
-    const result = /^\s*=\s+(.*?)(?:\s{2,}\[(.*)\])?\s*$/.exec(line);
+    const result = /^ {4}=\s+(.*?)(?:\s{2,}\[(.*)\])?\s*$/.exec(line);
     if (result) results.push({ value: result[1], type: result[2] ?? 'Scalar' });
   }
   return results;

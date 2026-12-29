@@ -29,6 +29,11 @@ test('has no result for an expression that failed', () => {
   assert.deepEqual(parseResults('  a_x\nerror: while type checking\n'), []);
 });
 
+test('does not take a note of an error for a result', () => {
+  for (const note of ["  = Did you mean 'USD'?", '  =  left hand side: Length', '  = Division by zero', ' = 0: /'])
+    assert.deepEqual(parseResults(`  2 USB\n\nerror: while type checking\n${note}\n`), [], note);
+});
+
 test('reads the signature and the description of each function from `info`', () => {
   const output = [
     '  Function:    a_f (https://example.com/f)',
